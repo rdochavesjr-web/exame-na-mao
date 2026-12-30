@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exame na Mão — Piloto interno</title>
+<meta name="description" content="Uma ajuda calma para entender o que está escrito no seu exame de sangue. Ferramenta informativa com inteligência artificial — não é um diagnóstico.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Exame na Mão">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+  <h1>🩸 Exame na Mão</h1>
+  <p class="subtitulo">Uma ajuda calma para entender o que está escrito no seu exame de sangue.</p>
+  <p class="selo-piloto">Piloto interno de testes — ainda não é um produto lançado.</p>
+  <button id="btn-acessibilidade" class="botao-acessibilidade" aria-pressed="false">A+ Letras grandes e contraste</button>
+  <p class="texto-apoio">Se as letras estiverem pequenas para você, toque no botão acima: ele aumenta as letras e reforça o contraste de todo o aplicativo. Sua escolha fica guardada neste aparelho.</p>
+</header>
+
+<main>
+
+  <!-- ============ TELA 1: INÍCIO / CONSENTIMENTO ============ -->
+  <section id="tela-inicio" class="tela">
+    <div class="cartao aviso-ia">
+      <h2>Antes de começar, leia com calma</h2>
+      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
+      <p>Este aplicativo <strong>não é um serviço médico</strong>. Ele não substitui consulta, exame clínico nem a interpretação de um profissional de saúde. Ele apenas organiza e traduz, em linguagem simples, as informações que já estão no seu laudo.</p>
+      <p>Ele <strong>nunca</strong> diz qual doença você tem e <strong>nunca</strong> indica remédio, dose ou tratamento.</p>
+    </div>
+
+    <div class="cartao">
+      <h2>Sua privacidade</h2>
+      <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa está dentro dele — nem a biblioteca de leitura de PDF vem de fora, e o app funciona sem internet. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar</strong>, e aí vai apenas o resumo, para quem você escolher.</p>
+      <p>Algumas coisas podem ficar guardadas <strong>neste aparelho</strong>, e só se você quiser: a sua escolha de letras grandes (para o app abrir sempre do seu jeito); os exames que você salvar para comparar depois (até 10, no histórico); a sua lista de remédios; e as anotações que você escrever. Você pode apagar tudo isso quando quiser, nos mesmos lugares onde salvou. Nada disso sai do aparelho sem você compartilhar.</p>
+      <label class="consentimento">
+        <input type="checkbox" id="check-consentimento">
+        <span>Eu entendi que esta é uma ferramenta informativa com inteligência artificial, que não é um diagnóstico, e concordo em usar meu exame apenas para leitura neste aparelho.</span>
+      </label>
+      <button id="btn-comecar" class="botao-principal" disabled>Começar</button>
+      <p class="texto-apoio">Marque a caixa acima para liberar o botão Começar.</p>
+    </div>
+
+    <div class="cartao">
+      <h2>Sobre este app</h2>
+      <p>App idealizado e de propriedade de Raimundo Pereira Moreira Chaves Júnior. Criado para ajudar pessoas a entender seus exames com calma e segurança.</p>
+    </div>
+
+    <div class="cartao">
+      <h2>💉 Conhecimento: Calendário de Vacinação</h2>
+      <p>Veja, em linguagem simples, as vacinas que constam no calendário oficial do Ministério da Saúde para cada fase da vida — do bebê ao idoso. É uma seção só de conhecimento, à parte: <strong>não faz parte do resultado de nenhum exame</strong>.</p>
+      <button class="botao-secundario" data-ir-vacinas>Conhecimento: Calendário de Vacinação</button>
+      <button class="botao-secundario" data-ir-glossario>Conhecimento: Palavras do laudo, explicadas</button>
+    </div>
+  </section>
+
+  <!-- ============ TELA 2: ENTRADA DO EXAME + DADOS DA PESSOA ============ -->
+  <section id="tela-entrada" class="tela escondida">
+    <div class="cartao">
+      <h2>1. Seus dados (ajudam na leitura)</h2>
+      <p class="texto-apoio">Algumas faixas de referência variam com a idade e o sexo, e a altura e o peso ajudam a dar contexto aos resultados — inclusive a estimativa do trabalho dos rins, que os laboratórios calculam da creatinina com a idade e o sexo. Mesmo assim, <strong>a faixa que vale é sempre a impressa no seu laudo</strong>. Estes dados ficam só neste aparelho e não são enviados a nenhum servidor.</p>
+      <div class="grade-campos">
+        <label>Idade (anos)
+          <input type="number" id="campo-idade" min="0" max="120" inputmode="numeric" placeholder="Ex.: 45">
+        </label>
+        <label>Sexo
+          <select id="campo-sexo">
+            <option value="">Não informar</option>
+            <option value="F">Feminino</option>
+            <option value="M">Masculino</option>
+          </select>
+        </label>
+        <label>Altura (cm)
+          <input type="number" id="campo-altura" min="50" max="250" inputmode="numeric" placeholder="Ex.: 170">
+        </label>
+        <label>Peso (kg)
+          <input type="number" id="campo-peso" min="2" max="400" step="0.1" inputmode="decimal" placeholder="Ex.: 78">
+        </label>
+      </div>
+      <p id="texto-imc" class="texto-imc escondida"></p>
+    </div>
+
+    <div class="cartao">
+      <h2>2. Envie seu exame</h2>
+      <p>Escolha uma das opções:</p>
+
+      <label class="opcao-envio" for="input-pdf">
+        <strong>📄 Enviar o PDF do laboratório</strong>
+        <span>É o jeito mais confiável: o arquivo digital que o laboratório entrega traz os valores exatos.</span>
+      </label>
+      <input type="file" id="input-pdf" accept="application/pdf" class="entrada-arquivo" aria-label="Enviar o PDF do laboratório">
+
+      <label class="opcao-envio" for="input-foto">
+        <strong>📷 Fotografar ou escanear o laudo em papel</strong>
+        <span>Neste piloto, a foto serve de referência para você: os valores são conferidos e digitados por você na próxima tela.</span>
+      </label>
+      <input type="file" id="input-foto" accept="image/*" class="entrada-arquivo" aria-label="Fotografar ou escanear o laudo em papel">
+      <div id="area-foto" class="escondida">
+        <img id="preview-foto" alt="Foto do laudo enviada">
+        <p class="texto-apoio">Guarde esta foto aberta ao preencher a próxima tela. Confira cada valor com calma.</p>
+        <button id="btn-foto-continuar" class="botao-principal">Continuar para a conferência</button>
+      </div>
+
+      <button id="btn-demo" class="botao-secundario">Usar um exame de demonstração (fictício)</button>
+      <p id="status-leitura" class="texto-apoio" role="status"></p>
+    </div>
+
+
+  <!-- ============ TELA 3: CONFERÊNCIA OBRIGATÓRIA ============ -->
+  <section id="tela-conferencia" class="tela escondida">
+    <div class="cartao aviso-ia">
+      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
+    </div>
+    <div class="cartao">
+      <h2>Confira os valores com calma</h2>
+      <p>A leitura automática pode errar um número. <strong>Confira cada valor comparando com o seu laudo</strong> e corrija o que estiver diferente. Nenhuma explicação é gerada sem esta conferência: valor não conferido não é analisado.</p>
+      <p id="resumo-pessoa-conferencia" class="texto-apoio"></p>
+      <div class="tabela-rolagem">
+        <table id="tabela-conferencia">
+          <thead>
+            <tr>
+              <th>Exame</th><th>Valor</th><th>Unidade</th>
+              <th>Referência mín.</th><th>Referência máx.</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <div class="linha-botoes">
+        <select id="select-novo-item" aria-label="Escolher exame para adicionar"></select>
+        <button id="btn-adicionar" class="botao-secundario">+ Adicionar exame</button>
+      </div>
+      <p id="erro-conferencia" class="texto-erro escondida" role="alert"></p>
+      <button id="btn-analisar" class="botao-principal">Conferi tudo — ver a explicação</button>
+      <button id="btn-voltar-entrada" class="botao-link">← Voltar</button>
+    </div>
+  </section>
+
+  <!-- ============ TELA 4: RESULTADO ============ -->
+  <section id="tela-resultado" class="tela escondida">
+    <div class="cartao aviso-ia">
+      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
+    </div>
+
+    <div class="cartao">
+      <h2>Resumo deste exame</h2>
+      <div id="semaforo-resultado"></div>
+      <p id="texto-semaforo"></p>
+      <button id="btn-ouvir-resumo" class="botao-principal">🔊 Ouvir o resumo e todos os itens</button>
+      <button id="btn-parar-voz" class="botao-secundario escondida">⏹ Parar a leitura em voz alta</button>
+      <p id="status-voz" class="texto-apoio" role="status"></p>
+      <p class="texto-apoio">Prefere ouvir? Toque em "Ouvir" e o aparelho lê o resumo e cada item em voz alta, com calma. Em cada item abaixo também há um botão para ouvir só aquele item.</p>
+    </div>
+
+    <div id="area-alertas"></div>
+
+    <div class="cartao">
+      <h2>Seu exame, item por item</h2>
+      <p id="resumo-pessoa-resultado" class="texto-apoio"></p>
+      <div id="lista-resultados"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Qual especialista procurar</h2>
+      <div id="texto-especialidade"></div>
+      <p class="texto-apoio">Esta sugestão é apenas uma orientação de caminho, não é um encaminhamento médico formal. Só um médico pode interpretar este resultado no seu contexto.</p>
+    </div>
+
+    <div class="cartao">
+      <h2>Comparar com um exame anterior</h2>
+      <p>Se quiser, guarde este exame <strong>neste aparelho</strong> para comparar com o próximo exame que você fizer. A comparação mostra apenas os números, um ao lado do outro, e a situação de cada valor em relação à faixa de referência do seu próprio laudo. <strong>Ela não diz se a sua saúde melhorou ou piorou</strong> — só um médico pode interpretar a evolução no seu contexto.</p>
+      <button id="btn-salvar-exame" class="botao-secundario">💾 Salvar este exame neste aparelho</button>
+      <button id="btn-comparar-salvo" class="botao-secundario escondida">Comparar com o exame salvo neste aparelho</button>
+      <button id="btn-comparar-demo" class="botao-secundario">Comparar com um exame anterior de demonstração (fictício)</button>
+      <button id="btn-apagar-salvo" class="botao-link escondida">Apagar o exame salvo deste aparelho</button>
+      <p id="status-comparacao" class="texto-apoio" role="status"></p>
+      <div id="lista-historico"></div>
+      <div id="area-comparacao"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Meus remédios</h2>
+      <p>Liste os remédios que você toma, do seu jeito. A lista entra no resumo que você leva ao médico — é ele (ou o farmacêutico) quem pode conferir doses e combinações. <strong>O app não confere remédios nem sugere doses.</strong> A lista fica salva só neste aparelho.</p>
+      <div class="grade-campos">
+        <label>Nome do remédio
+          <input type="text" id="med-nome" placeholder="Ex.: Losartana">
+        </label>
+        <label>Como você toma
+          <input type="text" id="med-obs" placeholder="Ex.: 1 comprimido de manhã">
+        </label>
+      </div>
+      <button id="btn-med-add" class="botao-secundario">Adicionar à lista</button>
+      <div id="lista-medicamentos"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Anotações para o médico</h2>
+      <p>Se quiser, anote aqui, com as suas palavras, o que pode ajudar o médico a ler este exame: remédios que você toma, sintomas que sente, dúvidas que tem. A anotação entra no resumo que você compartilha ou imprime — e fica só neste aparelho até você compartilhar.</p>
+      <textarea id="campo-anotacoes" rows="4" placeholder="Ex.: tomo remédio para pressão todos os dias; senti cansaço nas últimas semanas."></textarea>
+      <label style="display:block; margin-top:12px;">Data que o médico pediu para voltar ou repetir o exame (se ele tiver marcado)
+        <input type="date" id="campo-retorno">
+      </label>
+      <p class="texto-apoio">Essa data é a que o <strong>seu médico</strong> marcou — o app não marca prazos. Ela fica anotada junto do exame salvo, para você não esquecer.</p>
+    </div>
+
+    <div class="cartao">
+      <a id="btn-whatsapp" class="botao-principal" href="#" target="_blank" rel="noopener">💬 Enviar o resumo pelo WhatsApp</a>
+      <button id="btn-compartilhar" class="botao-secundario">📤 Compartilhar o resumo em texto</button>
+      <button id="btn-copiar" class="botao-secundario">📋 Copiar o resumo</button>
+      <button id="btn-imprimir" class="botao-secundario">🖨️ Exportar resumo para levar ao médico (PDF)</button>
+      <p id="status-compartilhar" class="texto-apoio" role="status"></p>
+      <div id="painel-copiar" class="escondida">
+        <p class="texto-apoio">A cópia automática não funcionou neste aparelho. Toque dentro da caixa abaixo, selecione todo o texto e copie, para colar onde quiser (por exemplo, no WhatsApp):</p>
+        <textarea id="texto-copiar" readonly rows="10"></textarea>
+      </div>
+      <button id="btn-novo-exame" class="botao-secundario">Analisar outro exame</button>
+      <button class="botao-secundario" data-ir-vacinas>💉 Conhecimento: Calendário de Vacinação</button>
+      <button class="botao-secundario" data-ir-glossario>📖 Conhecimento: Palavras do laudo, explicadas</button>
+    </div>
+
+    <div class="cartao aviso-ia">
+      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
+    </div>
+  </section>
+
+  <!-- ============ TELA 5: CALENDÁRIO DE VACINAÇÃO (informativo, independente) ============ -->
+  <!-- ============ TELA: GLOSSÁRIO (conhecimento, separado do resultado) ============ -->
+<section id="tela-glossario" class="tela escondida">
+  <div class="cartao">
+    <h2>Palavras do laudo, explicadas</h2>
+    <p>Termos que aparecem nos laudos, explicados em linguagem simples. Esta seção é só conhecimento: ela <strong>não</strong> faz parte do resultado do seu exame e não interpreta os seus valores.</p>
+    <div id="lista-glossario"></div>
+    <button id="btn-voltar-glossario" class="botao-secundario">Voltar ao início</button>
+  </div>
+</section>
+
+<section id="tela-vacinas" class="tela escondida">
+    <div class="cartao aviso-ia">
+      <h2>💉 Conhecimento: Calendário de Vacinação</h2>
+      <p><strong>Seção de conhecimento — isto não faz parte do resultado do seu exame. É o calendário oficial de vacinação, para você conhecer as vacinas de cada fase da vida.</strong></p>
+      <p>Esta seção reproduz, em linguagem simples, o <strong>calendário oficial público do Programa Nacional de Imunizações (PNI), do Ministério da Saúde</strong>. Ela é <strong>apenas informativa</strong> e é independente da análise de exames: não usa os valores do seu laudo e não gera nenhuma recomendação personalizada.</p>
+      <p><strong>O calendário oficial pode mudar.</strong> Confira sempre a sua <strong>caderneta de vacinação</strong> e a <strong>unidade de saúde (UBS) mais próxima</strong>. Quem aplica e decide sobre vacinas é o profissional de saúde — este app apenas mostra o que, no calendário oficial, consta para cada fase da vida.</p>
+    </div>
+
+    <div class="cartao">
+      <p class="texto-apoio">Toque em cada idade para abrir ou fechar as vacinas daquela fase.</p>
+      <div id="conteudo-vacinas"></div>
+    </div>
+
+    <div class="cartao aviso-ia">
+      <p>Na dúvida sobre qualquer vacina, leve a caderneta de vacinação à UBS mais próxima: lá o profissional de saúde confere o que já foi tomado e o que consta no calendário vigente para você e sua família.</p>
+      <button id="btn-voltar-vacinas" class="botao-principal">← Voltar ao início</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <p>Ferramenta informativa com inteligência artificial. Não é um serviço médico. Em caso de sintomas ou mal-estar, procure atendimento médico.</p>
+</footer>
+
+
+<!-- ============ TELA: DOCUMENTO DO RESUMO (PDF / impressão) ============ -->
+<section id="tela-resumo-doc" class="tela escondida">
+  <div class="cartao">
+    <div id="resumo-doc-conteudo"></div>
+    <button id="btn-imprimir-agora" class="botao-principal">🖨️ Imprimir / Salvar em PDF</button>
+    <p class="texto-apoio">Ao tocar em imprimir, o aparelho abre a tela de impressão: nela dá para imprimir ou guardar como PDF (no iPhone, na tela de impressão, toque no ícone de compartilhar para salvar o PDF nos Arquivos). Se a tela de impressão não abrir neste navegador, não tem problema: volte e use o WhatsApp ou o botão Copiar — o conteúdo é o mesmo.</p>
+    <button id="btn-voltar-resultado" class="botao-secundario">Voltar ao resultado</button>
+  </div>
+</section>
+
+<!-- ============ ÁREA DE IMPRESSÃO (resumo para o médico) ============ -->
+<div id="resumo-impressao"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vacinas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
