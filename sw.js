@@ -11,7 +11,7 @@
    NENHUM dado de exame passa por aqui: o service worker só guarda
    arquivos do programa, nunca conteúdo do usuário.
    ===================================================================== */
-var CACHE = "exame-na-mao-v18";
+var CACHE = "exame-na-mao-v19";
 /* O leitor de fotos (cerca de 6 MB) fica à parte: não é baixado de novo a cada versão */
 var CACHE_LEITOR = "exame-na-mao-leitor-1";
 /* "reload" ignora a cópia do navegador: a versão nova nunca se mistura com a antiga */
@@ -28,6 +28,7 @@ var ARQUIVOS_APP = [
 ];
 /* Imagens: se alguma faltar, o modo sem internet continua funcionando. */
 var ARQUIVOS_OPCIONAIS = [
+  "./vendor/fonte.woff2",
   "./revisao.html",
   "./revisao.js",
   "./icon-192.png",

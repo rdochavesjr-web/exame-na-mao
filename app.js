@@ -273,11 +273,51 @@ function esc(s) {
 var estado = { itens: [] }; // itens: {itemId, nome, valor, unidade, min, max}
 
 /* ---------- Navegação entre telas ---------- */
-var TELAS = ["tela-inicio", "tela-entrada", "tela-conferencia", "tela-resultado", "tela-vacinas", "tela-resumo-doc", "tela-glossario", "tela-consulta", "tela-urina"];
+var TELAS = ["tela-inicio", "tela-entrada", "tela-conferencia", "tela-resultado", "tela-vacinas", "tela-resumo-doc", "tela-glossario", "tela-consulta", "tela-urina", "tela-historico"];
+var telaDoExame = "tela-entrada";
+/* v19: o resultado é dividido em quatro abas */
+function mostrarAba(nome, focar) {
+  ["resumo", "exames", "perguntas", "medico"].forEach(function (n) {
+    var b = document.getElementById("aba-b-" + n), ativa = n === nome;
+    b.setAttribute("aria-selected", ativa ? "true" : "false");
+    b.tabIndex = ativa ? 0 : -1;
+    document.getElementById("aba-" + n).classList.toggle("oculta", !ativa);
+    if (ativa && focar) b.focus({ preventScroll: true });
+  });
+}
+function dataCurta(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+function resumoDoSalvo(e) {
+  var fora = 0;
+  e.itens.forEach(function (b) { var c = classificar(ajustarEscala(b)); if (c === "acima" || c === "abaixo") fora++; });
+  return e.itens.length + (e.itens.length === 1 ? " exame, " : " exames, ") + (fora ? fora + " fora da faixa" : "nenhum fora da faixa");
+}
+function renderizarUltimoExame() {
+  var area = document.getElementById("ultimo-exame"), e = historicoExames().slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; })[0], p = perfilAtual();
+  area.innerHTML = e ? '<button class="ultimo" data-abrir-salvo="' + esc(e.data) + '"><small>Último exame salvo' + (p.nome ? " de " + esc(p.nome) : "") + "</small><strong>" + esc(dataCurta(e.data)) + "</strong><span>" + esc(resumoDoSalvo(e)) + "</span></button>" : "";
+}
+function abrirExameSalvo(data) {
+  var e = historicoExames().filter(function (x) { return x.data === data; })[0];
+  if (!e) return;
+  ProvedorVoz.parar();
+  anotacoesPaciente = ""; urinaMarcada = {}; renderizarUrina();
+  ["campo-anotacoes", "campo-laboratorio", "campo-jejum"].forEach(function (c) { document.getElementById(c).value = ""; });
+  document.getElementById("campo-data-coleta").value = e.data;
+  document.getElementById("campo-retorno").value = e.retorno || "";
+  estado.itens = e.itens.map(ajustarEscala);
+  mostrarResultado(estado.itens);
+}
 function mostrarTela(id) {
   TELAS.forEach(function (t) {
     document.getElementById(t).classList.toggle("escondida", t !== id);
   });
+  /* v19: menu de baixo. "Exame" volta para onde a pessoa parou */
+  if (["tela-entrada", "tela-conferencia", "tela-resultado"].indexOf(id) !== -1) telaDoExame = id;
+  var guia = id === "tela-inicio" ? "inicio" : id === "tela-historico" ? "historico" : (id === "tela-glossario" || id === "tela-vacinas" || id === "tela-urina") ? "aprender" : "exame";
+  document.querySelectorAll("[data-menu]").forEach(function (b) {
+    if (b.getAttribute("data-menu") === guia) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (id === "tela-historico") atualizarBotoesExameSalvo();
+  if (id === "tela-inicio") renderizarUltimoExame();
   document.body.classList.toggle("tela-interna", id !== "tela-inicio");
   document.body.classList.toggle("modo-consulta", id === "tela-consulta");
   window.scrollTo(0, 0);
@@ -363,6 +403,7 @@ function valorParaCritico(it) {
    Cada pessoa tem o próprio histórico e a própria lista de remédios,
    em chaves separadas do aparelho. O perfil principal usa as chaves
    antigas: quem já usava o app não perde nada. */
+var CHAVE_ACEITE = "entendaExame_aceite";
 var CHAVE_PERFIS = "entendaExame_perfis", CHAVE_PERFIL_ATUAL = "entendaExame_perfilAtual";
 function perfis() {
   try {
@@ -394,7 +435,7 @@ function renderizarMedicamentos() {
   var lista = medicamentos();
   if (!lista.length) { area.innerHTML = '<p class="texto-apoio">Nenhum remédio anotado ainda.</p>'; return; }
   area.innerHTML = lista.map(function (m, i) {
-    return '<div class="historico-item"><p>💊 <strong>' + esc(m.nome) + "</strong>" +
+    return '<div class="historico-item"><p><strong>' + esc(m.nome) + "</strong>" +
       (m.obs ? " — " + esc(m.obs) : "") + "</p>" +
       '<button class="botao-link" data-med-remover="' + i + '">Remover</button></div>';
   }).join("");
@@ -941,9 +982,9 @@ function linhaConferencia(it) {
     '<td data-rotulo="Exame"><input class="campo-nome" data-campo="nome" aria-label="Nome do exame" value="' + esc(it.nome) + '"></td>' +
     '<td data-rotulo="Valor"><input data-campo="valor" inputmode="decimal" aria-label="Valor de ' + nm + '" value="' + (it.valor == null ? "" : fmt(it.valor)) + '"></td>' +
     '<td data-rotulo="Unidade"><input data-campo="unidade" aria-label="Unidade de ' + nm + '" value="' + esc(it.unidade || "") + '"></td>' +
-    '<td data-rotulo="Referência mín."><input data-campo="min" inputmode="decimal" aria-label="Referência mínima de ' + nm + '" value="' + (it.min == null ? "" : fmt(it.min)) + '"></td>' +
-    '<td data-rotulo="Referência máx."><input data-campo="max" inputmode="decimal" aria-label="Referência máxima de ' + nm + '" value="' + (it.max == null ? "" : fmt(it.max)) + '"></td>' +
-    '<td><button class="btn-remover" title="Remover este item" aria-label="Remover ' + nm + '">✕</button></td>';
+    '<td data-rotulo="Mínimo no laudo"><input data-campo="min" inputmode="decimal" aria-label="Referência mínima de ' + nm + '" value="' + (it.min == null ? "" : fmt(it.min)) + '"></td>' +
+    '<td data-rotulo="Máximo no laudo"><input data-campo="max" inputmode="decimal" aria-label="Referência máxima de ' + nm + '" value="' + (it.max == null ? "" : fmt(it.max)) + '"></td>' +
+    '<td><button class="btn-remover" title="Remover este item" aria-label="Remover ' + nm + '"><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg></button></td>';
   if (it.suspeito) {
     var av = document.createElement("td");
     av.className = "aviso-virgula";
@@ -1110,10 +1151,11 @@ function acessibilidadeAtiva() {
 function aplicarAcessibilidade() {
   var ativa = acessibilidadeAtiva();
   document.body.classList.toggle("modo-acessivel", ativa);
+  document.documentElement.classList.toggle("letras-grandes", ativa);
   var btn = document.getElementById("btn-acessibilidade");
   if (btn) {
     btn.setAttribute("aria-pressed", ativa ? "true" : "false");
-    btn.textContent = ativa ? "A+ Letras grandes e contraste: LIGADO (toque para desligar)" : "A+ Letras grandes e contraste";
+    btn.setAttribute("aria-label", ativa ? "Letras grandes e contraste: ligado. Toque para desligar" : "Ligar letras grandes e contraste");
   }
 }
 function alternarAcessibilidade() {
@@ -1174,8 +1216,11 @@ function renderizarHistorico() {
   var area = document.getElementById("lista-historico");
   if (!area) return;
   var lista = historicoExames();
+  var p = perfilAtual();
+  document.getElementById("historico-de-quem").textContent = p.nome ? "Exames de " + p.nome + ", guardados só neste aparelho." : "Seus exames, guardados só neste aparelho.";
+  document.getElementById("historico-vazio").classList.toggle("escondida", lista.length > 0);
   if (!lista.length) { area.innerHTML = ""; return; }
-  area.innerHTML = "<h3>Exames salvos neste aparelho</h3>" + lista.map(function (e) {
+  area.innerHTML = lista.map(function (e) {
     var urg = [], ate = [], sem = [];
     e.itens.forEach(function (bruto) {
       var it = ajustarEscala(bruto);
@@ -1192,9 +1237,9 @@ function renderizarHistorico() {
       var pr = String(e.retorno).split("-");
       if (pr.length === 3) retTxt = " · ↩ retorno marcado pelo médico: " + pr[2] + "/" + pr[1] + "/" + pr[0];
     }
-    return '<div class="historico-item"><p><span style="color:' + cor + '; font-size:1.3em;" aria-hidden="true">\u25CF</span> <strong>' + esc(dataBR) + "</strong> — " + e.itens.length + " itens · " + esc(SEMAFORO[nivel].rotulo) + retTxt + "</p>" +
-      '<div class="linha-botoes"><button class="botao-secundario" data-hist-acao="comparar" data-hist-data="' + esc(e.data) + '">Comparar com o exame atual</button>' +
-      '<button class="botao-secundario" data-hist-acao="apagar" data-hist-data="' + esc(e.data) + '">Apagar</button></div></div>';
+    return '<div class="cartao salvo salvo-' + nivel + '"><button class="linha-acao" data-hist-acao="abrir" data-hist-data="' + esc(e.data) + '"><span><strong>' + esc(dataBR) + "</strong><small>" + esc(resumoDoSalvo(e)) + esc(retTxt.replace(" · ↩ ", ". R").replace("Rretorno", "Retorno")) + '</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>' +
+      '<div class="salvo-acoes">' + (ultimoResultado ? '<button class="botao-link" data-hist-acao="comparar" data-hist-data="' + esc(e.data) + '">Comparar com o exame aberto</button>' : "") +
+      '<button class="botao-link" data-hist-acao="apagar" data-hist-data="' + esc(e.data) + '">Apagar</button></div></div>';
   }).join("");
 }
 function apagarExameSalvo() {
@@ -1319,8 +1364,8 @@ function perguntasDoResultado(itens, nivel) {
 function htmlPerguntasDoResultado(itens, nivel) {
   var pr = perguntasDoResultado(itens, nivel);
   var h = '<div class="cartao" id="cartao-perguntas-medico">';
-  h += "<h2>❓ Perguntas para fazer ao médico</h2>";
-  h += '<p class="texto-apoio">Perguntas prontas, montadas a partir deste resultado, para você levar à consulta. Quem responde é o médico: o app só ajuda você a chegar perguntando. Elas também vão no resumo para o médico, na parte "Perguntas que quero fazer".</p>';
+  h += "<h2>Perguntas para fazer ao médico</h2>";
+  h += '<p class="texto-apoio">Perguntas prontas, montadas a partir deste resultado, para você levar à consulta. Quem responde é o médico: o app só ajuda você a chegar perguntando. Elas também vão no resumo para o médico, na parte "Perguntas para a consulta".</p>';
   if (pr.orientacao) h += '<div class="alerta alerta-urgencia"><p><strong>' + esc(pr.orientacao) + "</strong></p></div>";
   pr.porItem.forEach(function (p) {
     h += '<details class="detalhe-item"><summary>Sobre ' + esc(p.nome) + "</summary><ul>" +
@@ -1400,14 +1445,14 @@ var ultimoResultado = null;
 /* ---------- APRESENTAÇÃO CLÍNICA PARA O PACIENTE (v18) ----------
    Resultados por área do corpo, com o que cada grupo avalia. */
 var AREAS = [
-  { nome: "Sangue e defesa", texto: "Mostra o transporte de oxigênio, as células de defesa e a coagulação.", ids: ["hemoglobina", "hematocrito", "hemacias", "vcm", "hcm", "chcm", "rdw", "leucocitos", "neutrofilos", "linfocitos", "monocitos", "eosinofilos", "basofilos", "plaquetas"] },
-  { nome: "Açúcar no sangue", texto: "Mostra o açúcar no dia da coleta e a média dos últimos meses.", ids: ["glicose", "hba1c"] },
-  { nome: "Colesterol e gorduras", texto: "Mostra as gorduras que circulam no sangue. O médico avalia o conjunto, não um número só.", ids: ["colesterol_total", "ldl", "hdl", "nao_hdl", "triglicerideos"] },
-  { nome: "Rins e ácido úrico", texto: "Mostra como os rins estão filtrando o sangue.", ids: ["creatinina", "ureia", "acido_urico"] },
-  { nome: "Fígado", texto: "Mostra enzimas que sobem quando o fígado, as vias da bile ou os músculos sofrem alguma agressão.", ids: ["tgo", "tgp", "ggt"] },
-  { nome: "Tireoide", texto: "Mostra a glândula que regula o ritmo do corpo: energia, peso e coração.", ids: ["tsh", "t4_livre"] },
-  { nome: "Ferro e vitaminas", texto: "Mostra reservas importantes para o sangue, os ossos e os nervos.", ids: ["ferritina", "vitamina_b12", "vitamina_d"] },
-  { nome: "Minerais e inflamação", texto: "Mostra o equilíbrio de minerais e sinais de inflamação.", ids: ["sodio", "potassio", "pcr"] }
+  { nome: "Sangue e defesa", tampa: "#7c5cc4", texto: "Mostra o transporte de oxigênio, as células de defesa e a coagulação.", ids: ["hemoglobina", "hematocrito", "hemacias", "vcm", "hcm", "chcm", "rdw", "leucocitos", "neutrofilos", "linfocitos", "monocitos", "eosinofilos", "basofilos", "plaquetas"] },
+  { nome: "Açúcar no sangue", tampa: "#8a949c", texto: "Mostra o açúcar no dia da coleta e a média dos últimos meses.", ids: ["glicose", "hba1c"] },
+  { nome: "Colesterol e gorduras", tampa: "#d9a521", texto: "Mostra as gorduras que circulam no sangue. O médico avalia o conjunto, não um número só.", ids: ["colesterol_total", "ldl", "hdl", "nao_hdl", "triglicerideos"] },
+  { nome: "Rins e ácido úrico", tampa: "#d9a521", texto: "Mostra como os rins estão filtrando o sangue.", ids: ["creatinina", "ureia", "acido_urico"] },
+  { nome: "Fígado", tampa: "#d9a521", texto: "Mostra enzimas que sobem quando o fígado, as vias da bile ou os músculos sofrem alguma agressão.", ids: ["tgo", "tgp", "ggt"] },
+  { nome: "Tireoide", tampa: "#d9a521", texto: "Mostra a glândula que regula o ritmo do corpo: energia, peso e coração.", ids: ["tsh", "t4_livre"] },
+  { nome: "Ferro e vitaminas", tampa: "#d9a521", texto: "Mostra reservas importantes para o sangue, os ossos e os nervos.", ids: ["ferritina", "vitamina_b12", "vitamina_d"] },
+  { nome: "Minerais e inflamação", tampa: "#d9a521", texto: "Mostra o equilíbrio de minerais e sinais de inflamação.", ids: ["sodio", "potassio", "pcr"] }
 ];
 /* Leituras em conjunto: explicam por que o médico olha certos exames
    juntos. Não dão nome de doença nem conduta. "quando" recebe a situação
@@ -1457,17 +1502,31 @@ function renderizarAreas(cartoes, itens, lista) {
   var areas = AREAS.map(function (a) {
     var meus = [];
     a.ids.forEach(function (id) { cartoes.forEach(function (c) { if (c.it.itemId === id) { meus.push(c); usados.push(c); } }); });
-    return { nome: a.nome, texto: a.texto, cartoes: meus };
+    return { nome: a.nome, tampa: a.tampa, texto: a.texto, cartoes: meus };
   });
   areas.push({ nome: "Outros exames", texto: "Itens que o app ainda não explica. Leve o laudo ao médico.", cartoes: cartoes.filter(function (c) { return usados.indexOf(c) === -1; }) });
   areas = areas.filter(function (a) { return a.cartoes.length; });
   areas.forEach(function (a, i) { a.i = i; a.pior = Math.min.apply(null, a.cartoes.map(function (c) { return c.ordem; })); });
   areas.sort(function (x, y) { return x.pior - y.pior || x.i - y.i; });
+  /* v19: cada área leva o tubo de coleta com a cor de tampa usual do exame */
+  function tubo(a) { return '<svg class="tubo" style="--tampa:' + (a.tampa || "#8a949c") + '" aria-hidden="true"><use href="#i-tubo"/></svg>'; }
+  var resumo = document.getElementById("resumo-areas");
+  resumo.innerHTML = "";
   areas.forEach(function (a) {
     var fora = a.cartoes.filter(function (c) { return c.ordem < 2; }).length, sem = a.cartoes.filter(function (c) { return c.ordem === 2 || classificar(c.it) === "sem-faixa"; }).length;
     var sec = document.createElement("section");
     sec.className = "area-clinica";
-    sec.innerHTML = '<div class="area-topo"><h3>' + esc(a.nome) + '</h3><span class="area-selo ' + (fora ? "area-fora" : sem ? "area-sem" : "area-ok") + '">' +
+    var selo = '<span class="area-selo ' + (fora ? "area-fora" : sem ? "area-sem" : "area-ok") + '">' + (fora ? fora + (fora === 1 ? " fora" : " fora") : sem ? "incompleta" : "na faixa") + "</span>";
+    var bt = document.createElement("button");
+    bt.className = "linha-acao";
+    bt.innerHTML = tubo(a) + "<span><strong>" + esc(a.nome) + "</strong><small>" + esc(a.cartoes.slice(0, 3).map(function (c) { return c.it.nome; }).join(", ") + (a.cartoes.length > 3 ? " e mais " + (a.cartoes.length - 3) : "")) + "</small></span>" + selo + '<svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg>';
+    bt.addEventListener("click", function () {
+      mostrarAba("exames");
+      sec.scrollIntoView({ block: "start" });
+      var t = sec.querySelector("h3"); t.tabIndex = -1; t.focus({ preventScroll: true });
+    });
+    resumo.appendChild(bt);
+    sec.innerHTML = '<div class="area-topo">' + tubo(a) + '<h3>' + esc(a.nome) + '</h3><span class="area-selo ' + (fora ? "area-fora" : sem ? "area-sem" : "area-ok") + '">' +
       (fora ? fora + " de " + a.cartoes.length + (fora === 1 ? " merece atenção" : " merecem atenção") : sem ? "sem comparação completa" : "na faixa do laudo") + "</span></div>" +
       '<p class="area-texto">' + esc(a.texto) + "</p>" +
       conj.filter(function (e) { return e.area === a.nome; }).map(function (e) { return '<div class="em-conjunto"><p><strong>Lendo em conjunto</strong></p><p>' + esc(e.texto) + "</p></div>"; }).join("");
@@ -1593,7 +1652,7 @@ function mostrarResultado(itens) {
     }
     if (it.itemId === "creatinina") {
       var linhaTFGe = textoTFGe(itens);
-      if (linhaTFGe) html += '<p class="tfge-linha">🫘 ' + esc(linhaTFGe) + "</p>";
+      if (linhaTFGe) html += '<p class="tfge-linha">' + esc(linhaTFGe) + "</p>";
     }
     html += "</details>";
     var div = document.createElement("div");
@@ -1601,7 +1660,7 @@ function mostrarResultado(itens) {
     div.innerHTML = html;
     var btnOuvir = document.createElement("button");
     btnOuvir.className = "botao-secundario btn-ouvir-item";
-    btnOuvir.textContent = "🔊 Ouvir este item";
+    btnOuvir.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-som"/></svg>Ouvir este item';
     btnOuvir.addEventListener("click", function () { falarTexto(textoItemFalado(it)); });
     div.querySelector(".detalhe-item").appendChild(btnOuvir);
     /* v13: o que precisa de atenção vem primeiro na lista */
@@ -1619,7 +1678,7 @@ function mostrarResultado(itens) {
 
   if (urgencias.length) {
     var nomesU = urgencias.map(function (i) { return i.nome; }).join(", ");
-    areaAlertas.innerHTML += '<div class="alerta alerta-urgencia"><h2>⚠️ Procure atendimento médico hoje</h2>' +
+    areaAlertas.innerHTML += '<div class="alerta alerta-urgencia"><h2>Procure atendimento médico hoje</h2>' +
       "<p>Os seguintes valores estão <strong>muito fora do esperado</strong>: <strong>" + esc(nomesU) + "</strong>.</p>" +
       "<p>Procure atendimento médico hoje ou um pronto atendimento e mostre este exame. Este aviso não é um diagnóstico — ele apenas indica que esses valores merecem avaliação médica rápida.</p></div>";
   }
@@ -1636,6 +1695,9 @@ function mostrarResultado(itens) {
   var nivelSem = nivelSemaforo(urgencias, atencoes, semComparacao);
   document.getElementById("semaforo-resultado").innerHTML = htmlSemaforo(nivelSem);
   document.getElementById("texto-semaforo").textContent = SEMAFORO[nivelSem].texto;
+  document.getElementById("cartao-estado").className = "cartao estado estado-" + nivelSem;
+  document.getElementById("status-salvar").textContent = "";
+  mostrarAba("resumo");
 
   /* v11: seção "Perguntas para fazer ao médico", logo abaixo do farol */
   renderizarPerguntasMedico(itens, nivelSem);
@@ -1715,15 +1777,11 @@ function atualizarBotoesExameSalvo() {
   var btnApagar = document.getElementById("btn-apagar-salvo");
   if (salvo) {
     btnComparar.textContent = "Comparar com o exame salvo neste aparelho (" + (salvo.data || "data não registrada") + ")";
-    btnComparar.classList.remove("escondida");
-    btnApagar.classList.remove("escondida");
-  } else {
-    btnComparar.classList.add("escondida");
-    btnApagar.classList.add("escondida");
   }
+  document.getElementById("btn-comparar-demo").classList.toggle("escondida", !ultimoResultado);
 }
 
-var VERSAO_APP = "18";
+var VERSAO_APP = "19";
 var CRIADOR = "Raimundo Pereira Moreira Chaves Júnior";
 /* ---------- RESUMO PARA O MÉDICO (v14, 2027-01-02) ----------
    Um só conjunto de dados alimenta a tela, a impressão e o PDF.
@@ -2334,7 +2392,7 @@ function renderizarUrina() {
   }).join("");
   var alt = achadosUrina("alterado"), h = "";
   if (urinaMarcada.glicose === "alterado" && urinaMarcada.cetonas === "alterado")
-    h += '<div class="alerta alerta-urgencia"><h3>⚠️ Procure atendimento médico hoje</h3><p>Glicose e corpos cetônicos juntos na urina precisam de avaliação rápida, principalmente em quem tem diabetes.</p></div>';
+    h += '<div class="alerta alerta-urgencia"><h3>Procure atendimento médico hoje</h3><p>Glicose e corpos cetônicos juntos na urina precisam de avaliação rápida, principalmente em quem tem diabetes.</p></div>';
   if (alt.length) h += "<h3>Perguntas para a consulta</h3><ul><li>O que pode explicar " + esc(alt.map(function (u) { return u.nome.toLowerCase(); }).join(", ")) + " na minha urina?</li><li>A coleta pode ter interferido? Preciso repetir o exame ou fazer urocultura?</li></ul>";
   document.getElementById("resultado-urina").innerHTML = h;
 }
@@ -2494,7 +2552,43 @@ document.addEventListener("DOMContentLoaded", function () {
   var check = document.getElementById("check-consentimento");
   var btnComecar = document.getElementById("btn-comecar");
   check.addEventListener("change", function () { btnComecar.disabled = !check.checked; });
-  btnComecar.addEventListener("click", function () { mostrarTela("tela-entrada"); });
+  function aplicarAceite() {
+    var ok = false;
+    try { ok = !!window.localStorage.getItem(CHAVE_ACEITE); } catch (e) {}
+    document.body.classList.toggle("sem-aceite", !ok && !aceitouAgora);
+  }
+  var aceitouAgora = false;
+  btnComecar.addEventListener("click", function () {
+    aceitouAgora = true;
+    try { window.localStorage.setItem(CHAVE_ACEITE, hojeLocal()); } catch (e) {}
+    aplicarAceite();
+    mostrarTela("tela-entrada");
+  });
+  aplicarAceite();
+  document.querySelectorAll("#btn-ler-novo, #btn-vazio-ler").forEach(function (b) { b.addEventListener("click", function () { mostrarTela("tela-entrada"); }); });
+  document.getElementById("btn-digitar").addEventListener("click", function () { esconderErroLeitura(); irParaConferencia([]); });
+  document.querySelectorAll("[data-menu]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = b.getAttribute("data-menu");
+      if (m === "aprender") { telaOrigemConhecimento = telaVisivel(); mostrarTela("tela-glossario"); }
+      else mostrarTela(m === "inicio" ? "tela-inicio" : m === "historico" ? "tela-historico" : telaDoExame);
+    });
+  });
+  var botoesAba = Array.prototype.slice.call(document.querySelectorAll("[data-aba]"));
+  botoesAba.forEach(function (b, i) {
+    b.addEventListener("click", function () {
+      mostrarAba(b.getAttribute("data-aba"));
+      window.scrollTo(0, 0);
+    });
+    b.addEventListener("keydown", function (ev) {
+      var d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+      if (d) { ev.preventDefault(); mostrarAba(botoesAba[(i + d + botoesAba.length) % botoesAba.length].getAttribute("data-aba"), true); }
+    });
+  });
+  document.getElementById("ultimo-exame").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-abrir-salvo]");
+    if (b) abrirExameSalvo(b.getAttribute("data-abrir-salvo"));
+  });
 
   ["campo-idade", "campo-altura", "campo-peso"].forEach(function (id) {
     document.getElementById(id).addEventListener("input", atualizarIMC);
@@ -2669,8 +2763,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (historicoExames().some(function (e) { return e.data === dataSalvar; }) &&
         !window.confirm("Já existe um exame salvo com a data " + dataBR(dataSalvar) + ". Quer trocar pelo exame atual?")) return;
     var ok = salvarExameAtual();
-    document.getElementById("status-comparacao").textContent = ok
-      ? "Exame salvo neste aparelho. Quando você fizer o próximo exame, poderá comparar os números aqui."
+    document.getElementById("status-salvar").textContent = ok
+      ? "Exame de " + dataCurta(dataSalvar) + " salvo no histórico. Se a data da coleta for outra, mude na aba Médico e salve de novo."
       : "Não foi possível salvar neste aparelho (armazenamento indisponível). Nada foi enviado a nenhum servidor.";
     atualizarBotoesExameSalvo();
   });
@@ -2810,6 +2904,8 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("btn-atualizar-versao").addEventListener("click", function () { window.location.reload(); });
   renderizarPerfis();
   renderizarUrina();
+  mostrarAba("resumo");
+  renderizarUltimoExame();
   document.getElementById("lista-urina").addEventListener("change", function (ev) {
     var id = ev.target.getAttribute("data-urina");
     if (!id) return;
@@ -2898,9 +2994,12 @@ document.addEventListener("DOMContentLoaded", function () {
       var partes = String(data).split("-");
       var dataBR = partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : data;
       compararExames(entrada.itens, "exame salvo de " + dataBR);
+    } else if (btn.getAttribute("data-hist-acao") === "abrir") {
+      abrirExameSalvo(data);
     } else if (btn.getAttribute("data-hist-acao") === "apagar") {
+      if (!window.confirm("Apagar o exame de " + dataCurta(data) + " deste aparelho? Isso não pode ser desfeito.")) return;
       apagarDoHistorico(data);
-      document.getElementById("status-comparacao").textContent = "Exame de " + data + " apagado deste aparelho.";
+      document.getElementById("status-comparacao").textContent = "Exame de " + dataCurta(data) + " apagado deste aparelho.";
       atualizarBotoesExameSalvo();
     }
   });

@@ -2,64 +2,80 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Exame na Mão — Piloto interno</title>
 <meta name="description" content="Uma ajuda calma para entender o que está escrito no seu exame de sangue. Ferramenta informativa com inteligência artificial — não é um diagnóstico.">
 <meta name="author" content="Raimundo Pereira Moreira Chaves Júnior">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Exame na Mão">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preload" href="vendor/fonte.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-<header class="topo">
-  <h1>🩸 Exame na Mão</h1>
-  <p class="subtitulo">Uma ajuda calma para entender o que está escrito no seu exame de sangue.</p>
-  <p class="credito-criador">Idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
-  <p class="selo-piloto">Piloto interno de testes — ainda não é um produto lançado.</p>
-  <button id="btn-acessibilidade" class="botao-acessibilidade" aria-pressed="false">A+ Letras grandes e contraste</button>
-  <p class="texto-apoio">Aumenta as letras e o contraste de todo o app.</p>
+<body class="sem-aceite">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol><symbol id="i-exame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16.5h4"/></symbol><symbol id="i-historico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M5 15l4.5-5 3.5 3 6-7"/><circle cx="19" cy="6" r="1.4"/></symbol><symbol id="i-aprender" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-4.6-2-8-2v14c3.400 0 6 .4 8 2 2-1.600 4.600-2 8-2V4c-3.400 0-6 .4-8 2zM12 6v14"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-digitar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-cadeado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-som" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.500L12 18V6L7.500 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-parar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="6.500" width="11" height="11" rx="2"/></symbol><symbol id="i-salvar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></symbol><symbol id="i-enviar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.500L12 4l4 3.500M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></symbol><symbol id="i-conversa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 18.800z"/></symbol><symbol id="i-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-imprimir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></symbol><symbol id="i-agenda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol><symbol id="i-medico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v5a4 4 0 0 0 8 0V4M10 13v2a4.500 4.500 0 0 0 9 0v-2"/><circle cx="19" cy="11" r="2"/></symbol><symbol id="i-vacina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M17 7l-8.500 8.500-3.500 3.500M9 9l6 6M11 7l6 6-5 5-6-6z"/></symbol><symbol id="i-urina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10M8 4l1 15a1.500 1.500 0 0 0 1.500 1.500h3A1.500 1.500 0 0 0 15 19l1-15M8.500 11h7"/></symbol><symbol id="i-celular" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol><symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4.500M12 17.300v.2"/></symbol><symbol id="i-tubo" viewBox="0 0 20 32"><path d="M5 9h10v16a5 5 0 0 1-10 0z" fill="#fff" stroke="currentColor" stroke-width="1.600"/><path d="M5.800 16h8.400v9a4.200 4.200 0 0 1-8.400 0z" fill="#b3313a"/><rect x="3" y="2" width="14" height="8" rx="2" fill="var(--tampa)"/></symbol><symbol id="i-marca" viewBox="0 0 32 32"><path d="M16 3c5 7 8.500 11 8.500 16a8.500 8.500 0 0 1-17 0C7.500 14 11 10 16 3z" fill="currentColor"/><path d="M12 17h8M12 20.500h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol></defs></svg>
+<header class="barra">
+  <p class="marca"><svg class="ic" aria-hidden="true"><use href="#i-marca"/></svg><span>Exame na Mão</span></p>
+  <button id="btn-acessibilidade" class="botao-letras" aria-pressed="false" aria-label="Letras grandes e contraste">Aa</button>
 </header>
 
 <main>
 
-  <!-- ============ TELA 1: INÍCIO / CONSENTIMENTO ============ -->
+  <!-- ============ INÍCIO ============ -->
   <section id="tela-inicio" class="tela">
+    <div class="abertura">
+      <h1>Entenda seu exame de sangue com calma</h1>
+      <p>Envie o laudo, confira os números e veja, em palavras simples, o que cada um quer dizer.</p>
+      <div class="regua-abertura" aria-hidden="true">
+        <span class="ra-rotulo">seu valor</span>
+        <span class="ra-trilho"><span class="ra-faixa"></span><span class="ra-ponto"></span></span>
+        <span class="ra-base">faixa do seu laudo</span>
+      </div>
+      <p class="credito-criador">Idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
+    </div>
+    <p class="selo-piloto">Piloto interno de testes. Ainda não é um produto lançado.</p>
+
     <div id="aviso-navegador-interno" class="cartao aviso-navegador escondida">
       <h2>Você abriu pelo Instagram ou Facebook</h2>
       <p>Este aplicativo foi feito para funcionar também aqui, no navegador de dentro do aplicativo. Mas, em alguns aparelhos, esse navegador é mais limitado e pode travar na hora de ler o PDF do exame. Se isso acontecer com você, abra esta mesma página no navegador do aparelho: toque nos três pontinhos (ou no ícone de bússola) e escolha <strong>"Abrir no navegador"</strong> (Safari). É só uma dica — pode seguir por aqui mesmo.</p>
       <button id="btn-fechar-aviso-navegador" class="botao-secundario">Entendi</button>
     </div>
 
-    <div class="cartao aviso-ia">
-      <h2>Antes de começar, leia com calma</h2>
+    <div class="cartao so-sem-aceite">
+      <h2>Antes de começar</h2>
       <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
-      <p>Este aplicativo <strong>não é um serviço médico</strong>. Ele não substitui consulta, exame clínico nem a interpretação de um profissional de saúde. Ele apenas organiza e traduz, em linguagem simples, as informações que já estão no seu laudo.</p>
-      <p>Ele <strong>nunca</strong> diz qual doença você tem e <strong>nunca</strong> indica remédio, dose ou tratamento.</p>
-    </div>
-
-    <div class="cartao">
-      <h2>Sua privacidade</h2>
-      <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa já está dentro dele: nem a biblioteca de leitura de PDF vem de fora, e ele funciona sem internet. Só na primeira foto o app baixa do próprio site o leitor de fotos (cerca de 6 MB); a sua foto não é enviada. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar.</strong> E, nesse caso, vai apenas o resumo — para quem você escolher.</p>
-      <details class="detalhe-item"><summary>O que pode ficar guardado neste aparelho</summary><p>Algumas coisas podem ficar guardadas <strong>neste aparelho</strong>, e só se você quiser: a sua escolha de letras grandes (para o app abrir sempre do seu jeito); os exames que você salvar para comparar depois (até 10, no histórico); a sua lista de remédios; e as anotações que você escrever. Você pode apagar tudo isso quando quiser, nos mesmos lugares onde salvou. Nada disso sai do aparelho sem você compartilhar.</p></details>
+      <ul class="garantias">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-cadeado"/></svg><span><strong>Seu exame fica no aparelho.</strong> Nada é enviado para servidores. Só sai daqui o resumo que você decidir compartilhar.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-medico"/></svg><span><strong>Não substitui consulta.</strong> O app não diz que doença você tem e não indica remédio, dose ou tratamento.</span></li>
+      </ul>
       <label class="consentimento">
         <input type="checkbox" id="check-consentimento">
         <span>Eu entendi que esta é uma ferramenta informativa com inteligência artificial, que não é um diagnóstico, e concordo em usar meu exame apenas para leitura neste aparelho.</span>
       </label>
       <button id="btn-comecar" class="botao-principal" disabled>Começar</button>
-      <p class="texto-apoio">Marque a caixa acima para liberar o botão Começar.</p>
+      <p class="texto-apoio">Marque a caixa acima para liberar o botão.</p>
     </div>
 
-    <!-- v13: instalar na tela inicial (Android e iPhone) -->
+    <div class="so-com-aceite">
+      <button id="btn-ler-novo" class="botao-principal botao-grande"><svg class="ic" aria-hidden="true"><use href="#i-exame"/></svg>Ler um exame</button>
+      <div id="ultimo-exame"></div>
+    </div>
+
+    <div class="cartao cartao-lista">
+      <h2>Para consultar quando quiser</h2>
+      <button class="linha-acao" data-ir-glossario><svg class="ic" aria-hidden="true"><use href="#i-aprender"/></svg><span><strong>Buscar um exame</strong><small>O que mede e o que pode significar</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>
+      <button class="linha-acao" data-ir-urina><svg class="ic" aria-hidden="true"><use href="#i-urina"/></svg><span><strong>Exame de urina</strong><small>Entenda item por item</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>
+      <button class="linha-acao" data-ir-vacinas><svg class="ic" aria-hidden="true"><use href="#i-vacina"/></svg><span><strong>Calendário de vacinação</strong><small>Por fase da vida, do bebê ao idoso</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>
+    </div>
+
     <div id="cartao-instalar" class="cartao">
-      <h2>📲 Deixe o app no seu celular</h2>
-      <p>Ele fica com ícone na tela inicial e abre mesmo sem internet. Não precisa de loja.</p>
+      <h2>Deixe o app no seu celular</h2>
+      <p>Ele ganha um ícone na tela inicial e abre mesmo sem internet. Não precisa de loja.</p>
       <button id="btn-instalar" class="botao-principal escondida">Instalar o app</button>
       <p id="status-instalar" class="texto-apoio" role="status"></p>
       <details id="passos-iphone" class="detalhe-item"><summary>No iPhone</summary>
@@ -71,23 +87,52 @@
     </div>
 
     <div class="cartao">
-      <h2>Quem criou o app</h2>
-      <p class="nome-criador">Raimundo Pereira Moreira Chaves Júnior</p>
-      <p>Idealizador e proprietário do Exame na Mão, criado para ajudar pessoas a entender seus exames com calma e segurança.</p>
-      <p>Os textos deste piloto ainda aguardam a revisão de um profissional de saúde. É por isso que ele é um <strong>piloto interno de testes</strong>, e não um produto lançado.</p>
-      <p><a href="revisao.html">Sou profissional de saúde e quero revisar os textos</a></p>
+      <h2>Privacidade</h2>
+      <p>Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>.</p>
+      <details class="detalhe-item"><summary>O que fica guardado e o que é baixado</summary>
+        <p>Ficam neste aparelho, só se você quiser: os exames que salvar (até 10 por pessoa), a lista de remédios, os perfis da família, a escolha de letras grandes e o aceite desta página. Você pode apagar quando quiser.</p>
+        <p>O app funciona sem internet. Só na primeira foto ele baixa do próprio site o leitor de fotos (cerca de 6 MB). A sua foto não é enviada.</p>
+      </details>
     </div>
 
     <div class="cartao">
-      <h2>💉 Conhecimento: Calendário de Vacinação</h2>
-      <p>Veja, em linguagem simples, as vacinas que constam no calendário oficial do Ministério da Saúde para cada fase da vida — do bebê ao idoso. É uma seção só de conhecimento, à parte: <strong>não faz parte do resultado de nenhum exame</strong>.</p>
-      <button class="botao-secundario" data-ir-vacinas>Conhecimento: Calendário de Vacinação</button>
-      <button class="botao-secundario" data-ir-glossario>Conhecimento: Buscar um exame ou palavra do laudo</button>
+      <h2>Quem criou o app</h2>
+      <p class="nome-criador">Raimundo Pereira Moreira Chaves Júnior</p>
+      <p>Idealizador e proprietário do Exame na Mão, criado para ajudar pessoas a entender seus exames com calma e segurança.</p>
+      <p>Os textos ainda aguardam a revisão de um profissional de saúde. Por isso o app é um <strong>piloto interno de testes</strong>.</p>
+      <p><a href="revisao.html">Sou profissional de saúde e quero revisar os textos</a></p>
     </div>
   </section>
 
-  <!-- ============ TELA 2: ENTRADA DO EXAME + DADOS DA PESSOA ============ -->
+  <!-- ============ 1. ENVIAR ============ -->
   <section id="tela-entrada" class="tela escondida">
+    <ol class="passos" aria-label="Passo 1 de 3"><li class="atual" aria-current="step">Enviar</li><li class="">Conferir</li><li class="">Entender</li></ol>
+    <h2 class="titulo-tela">Envie o laudo</h2>
+    <div class="opcoes">
+      <label class="opcao-envio" for="input-pdf"><svg class="ic" aria-hidden="true"><use href="#i-exame"/></svg><span><strong>PDF do laboratório</strong><small>O jeito mais confiável. Traz os valores exatos.</small></span></label>
+      <input type="file" id="input-pdf" accept="application/pdf" class="entrada-arquivo" aria-label="Enviar o PDF do laboratório">
+      <label class="opcao-envio" for="input-foto"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span><strong>Foto do laudo em papel</strong><small>Boa luz, papel esticado, uma página por vez.</small></span></label>
+      <input type="file" id="input-foto" accept="image/*" class="entrada-arquivo" aria-label="Fotografar o laudo em papel">
+      <button id="btn-digitar" class="opcao-envio"><svg class="ic" aria-hidden="true"><use href="#i-digitar"/></svg><span><strong>Digitar os valores</strong><small>Você escolhe os exames e escreve os números.</small></span></button>
+    </div>
+    <div id="area-foto" class="cartao escondida">
+      <img id="preview-foto" alt="Foto do laudo enviada">
+      <button id="btn-foto-continuar" class="botao-secundario">Prefiro digitar olhando a foto</button>
+    </div>
+    <p id="status-leitura" class="texto-apoio" role="status"></p>
+    <div id="progresso-leitura" class="cartao progresso-leitura escondida" role="status" aria-live="polite">
+        <div class="girador" aria-hidden="true"></div>
+        <p id="progresso-texto" class="progresso-texto">Lendo seu exame…</p>
+        <progress id="progresso-barra" class="progresso-barra" max="100" value="0"></progress>
+        <p class="texto-apoio">Pode demorar um pouco em exames com muitas páginas. Não feche esta tela.</p>
+      </div>
+    <div id="erro-leitura" class="erro-leitura escondida" role="alert">
+      <p id="erro-leitura-texto"></p>
+      <button id="btn-erro-tentar" class="botao-principal">Tentar de novo</button>
+      <button id="btn-erro-foto" class="botao-secundario">Fotografar o laudo em papel</button>
+      <button id="btn-erro-digitar" class="botao-secundario">Digitar os valores</button>
+    </div>
+
     <div class="cartao">
       <h2>De quem é este exame?</h2>
       <label class="campo-solto">Pessoa
@@ -103,10 +148,9 @@
       <p id="status-perfil" class="texto-apoio" role="status"></p>
       <button id="btn-perfil-apagar" class="botao-link escondida">Apagar esta pessoa e os exames dela</button>
     </div>
-
     <div class="cartao">
-      <h2>1. Seus dados (ajudam na leitura)</h2>
-      <p class="texto-apoio">Idade e sexo mudam algumas faixas de referência. Altura e peso dão contexto aos resultados — e, junto com a creatinina, a idade e o sexo permitem estimar o trabalho dos rins, como os laboratórios fazem. Mesmo assim, <strong>a faixa que vale é sempre a impressa no seu laudo</strong>. Estes dados ficam só neste aparelho e não são enviados a nenhum servidor.</p>
+      <h2>Dados que ajudam na leitura</h2>
+      <p class="texto-apoio">São opcionais. Com idade, sexo e creatinina, o app estima o trabalho dos rins. A faixa que vale é sempre a do seu laudo.</p>
       <div class="grade-campos">
         <label>Idade (anos)
           <input type="number" id="campo-idade" min="0" max="120" inputmode="numeric" placeholder="Ex.: 45">
@@ -127,68 +171,16 @@
       </div>
       <p id="texto-imc" class="texto-imc escondida"></p>
     </div>
-
-    <div class="cartao">
-      <h2>2. Envie seu exame</h2>
-      <p>Escolha uma das opções:</p>
-
-      <label class="opcao-envio" for="input-pdf">
-        <strong>📄 Enviar o PDF do laboratório</strong>
-        <span>É o jeito mais confiável: o arquivo digital que o laboratório entrega traz os valores exatos.</span>
-      </label>
-      <input type="file" id="input-pdf" accept="application/pdf" class="entrada-arquivo" aria-label="Enviar o PDF do laboratório">
-
-      <label class="opcao-envio" for="input-foto">
-        <strong>📷 Fotografar ou escanear o laudo em papel</strong>
-        <span>O app lê a foto aqui no aparelho e você confere cada número. Use boa luz, papel esticado e uma página por vez.</span>
-      </label>
-      <input type="file" id="input-foto" accept="image/*" class="entrada-arquivo" aria-label="Fotografar ou escanear o laudo em papel">
-      <div id="area-foto" class="escondida">
-        <img id="preview-foto" alt="Foto do laudo enviada">
-        
-        <button id="btn-foto-continuar" class="botao-secundario">Prefiro digitar olhando a foto</button>
-      </div>
-
-      <button class="botao-secundario" data-ir-urina>Entender um exame de urina</button>
-      <button id="btn-demo" class="botao-secundario">Usar um exame de demonstração (fictício)</button>
-      <p id="status-leitura" class="texto-apoio" role="status"></p>
-
-      <div id="progresso-leitura" class="progresso-leitura escondida" role="status" aria-live="polite">
-        <div class="girador" aria-hidden="true"></div>
-        <p id="progresso-texto" class="progresso-texto">Lendo seu exame…</p>
-        <progress id="progresso-barra" class="progresso-barra" max="100" value="0"></progress>
-        <p class="texto-apoio">Pode demorar um pouco em exames com muitas páginas. Não feche esta tela.</p>
-      </div>
-
-      <div id="erro-leitura" class="erro-leitura escondida" role="alert">
-        <p id="erro-leitura-texto"></p>
-        <button id="btn-erro-tentar" class="botao-principal">Tentar de novo</button>
-        <button id="btn-erro-foto" class="botao-secundario">📷 Fotografar o laudo em papel</button>
-        <button id="btn-erro-digitar" class="botao-secundario">✍️ Digitar os valores eu mesmo</button>
-      </div>
-    </div>
-
-    <div class="cartao">
-      <h2>Cópia de segurança</h2>
-      <p>Vai trocar de celular? Leve os exames salvos e a lista de remédios da pessoa escolhida acima em um arquivo. Faça uma cópia para cada pessoa.</p>
-      <button id="btn-copia-criar" class="botao-secundario">Criar cópia de segurança</button>
-      <label class="opcao-envio" for="input-copia"><strong>Restaurar uma cópia</strong><span>Escolha o arquivo copia-exame-na-mao. O que já está neste aparelho é mantido.</span></label>
-      <input type="file" id="input-copia" accept=".json,application/json" class="entrada-arquivo" aria-label="Restaurar uma cópia de segurança">
-      <p class="texto-apoio"><strong>Atenção:</strong> quem abrir esse arquivo consegue ler seus exames. Não mande em grupos.</p>
-      <p id="status-copia" class="texto-apoio" role="status"></p>
-    </div>
+    <button id="btn-demo" class="botao-secundario">Ver com um exame de demonstração (fictício)</button>
   </section>
 
-  <!-- ============ TELA 3: CONFERÊNCIA OBRIGATÓRIA ============ -->
+  <!-- ============ 2. CONFERIR ============ -->
   <section id="tela-conferencia" class="tela escondida">
-    <div class="cartao aviso-ia">
-      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
-    </div>
-    <div class="cartao">
-      <h2>Confira os valores com calma</h2>
-      <p>A leitura automática pode errar um número. <strong>Confira cada valor comparando com o seu laudo</strong> e corrija o que estiver diferente. A explicação só é gerada depois desta conferência: o que não foi conferido, não é analisado.</p>
-      <p id="resumo-pessoa-conferencia" class="texto-apoio"></p>
-      <p id="aviso-urina" class="aviso-curto escondida">Este laudo também tem exame de urina. Essa parte não entra na lista abaixo: use "Entender um exame de urina", na tela anterior.</p>
+    <ol class="passos" aria-label="Passo 2 de 3"><li class="feito">Enviar</li><li class="atual" aria-current="step">Conferir</li><li class="">Entender</li></ol>
+    <h2 class="titulo-tela">Confira com o seu laudo</h2>
+    <p>A leitura automática pode errar um número. Compare cada valor e corrija o que estiver diferente antes de continuar.</p>
+    <p id="resumo-pessoa-conferencia" class="texto-apoio"></p>
+      <p id="aviso-urina" class="aviso-curto escondida">Este laudo também tem exame de urina. Essa parte não entra na lista abaixo: abra "Exame de urina", na tela de início.</p>
       <div id="conferencia-foto" class="escondida">
         <p class="aviso-curto"><strong>Lido de uma foto.</strong> A leitura pode perder uma vírgula (13,8 virar 138) ou pular um exame. Compare tudo com a foto.</p>
         <details class="detalhe-item" open><summary>Ver a foto</summary><div class="rolar-foto"><img id="foto-conferencia" alt="Foto do laudo, para comparar os valores"></div></details>
@@ -210,54 +202,81 @@
       </div>
       <label id="rotulo-check-foto" class="consentimento"><input type="checkbox" id="check-foto"><span>Comparei cada número com a foto e corrigi o que estava diferente.</span></label>
       <p id="erro-conferencia" class="texto-erro escondida" role="alert"></p>
-      <button id="btn-analisar" class="botao-principal">Conferi tudo — ver a explicação</button>
-      <button id="btn-voltar-entrada" class="botao-link">← Voltar</button>
-    </div>
+      <button id="btn-analisar" class="botao-principal">Conferi tudo, ver o resultado</button>
+      <button id="btn-voltar-entrada" class="botao-link">Voltar</button>
+    <p class="aviso-fixo">Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</p>
   </section>
 
-  <!-- ============ TELA 4: RESULTADO ============ -->
+  <!-- ============ 3. ENTENDER ============ -->
   <section id="tela-resultado" class="tela escondida">
-    <div class="cartao aviso-ia">
-      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
+    <div class="topo-resultado">
+      <div><h2 class="titulo-tela">Seu resultado</h2><p id="id-resultado" class="texto-apoio"></p></div>
+      <button id="btn-novo-exame" class="botao-curto">Novo exame</button>
+    </div>
+    <div class="abas" role="tablist" aria-label="Partes do resultado">
+      <button role="tab" id="aba-b-resumo" data-aba="resumo" aria-controls="aba-resumo">Resumo</button>
+      <button role="tab" id="aba-b-exames" data-aba="exames" aria-controls="aba-exames">Exames</button>
+      <button role="tab" id="aba-b-perguntas" data-aba="perguntas" aria-controls="aba-perguntas">Perguntas</button>
+      <button role="tab" id="aba-b-medico" data-aba="medico" aria-controls="aba-medico">Médico</button>
     </div>
 
-    <div class="cartao">
-      <h2>Seu resultado</h2>
-      <p id="id-resultado" class="texto-apoio"></p>
-      <div id="semaforo-resultado"></div>
-      <p id="texto-semaforo"></p>
-      <div id="placar-resultado" class="linha-placar"></div>
-      <details class="detalhe-item"><summary>Como esta leitura foi feita</summary><p class="texto-apoio"> o app comparou cada valor que você conferiu com a faixa de referência impressa no seu próprio laudo — não com uma tabela de fora. Item que veio sem faixa no laudo aparece como "sem faixa para comparar" e não entra na conta do sinal verde. O sinal aqui do topo segue o pior item do exame. É uma leitura informativa dos números: quem interpreta o exame no seu contexto é o médico.</p></details>
-      <button id="btn-ouvir-resumo" class="botao-principal">🔊 Ouvir o resumo e todos os itens</button>
-      <button id="btn-parar-voz" class="botao-secundario escondida">⏹ Parar a leitura em voz alta</button>
-      <p id="status-voz" class="texto-apoio" role="status"></p>
-      <p class="texto-apoio">Prefere ouvir? Toque em "Ouvir" e o aparelho lê o resumo e cada item em voz alta, com calma. Em cada item abaixo também há um botão para ouvir só aquele item.</p>
+    <div id="aba-resumo" class="aba-painel" role="tabpanel" aria-labelledby="aba-b-resumo">
+      <div id="cartao-estado" class="cartao">
+        <div id="semaforo-resultado"></div>
+        <p id="texto-semaforo"></p>
+        <div id="placar-resultado" class="linha-placar"></div>
+      </div>
+      <div id="area-alertas"></div>
+      <div class="cartao cartao-lista">
+        <h2>Por área do corpo</h2>
+        <div id="resumo-areas"></div>
+      </div>
+      <div class="cartao">
+        <button id="btn-ouvir-resumo" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-som"/></svg>Ouvir o resultado</button>
+        <button id="btn-parar-voz" class="botao-secundario escondida"><svg class="ic" aria-hidden="true"><use href="#i-parar"/></svg>Parar a leitura</button>
+        <p id="status-voz" class="texto-apoio" role="status"></p>
+        <button id="btn-salvar-exame" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-salvar"/></svg>Salvar no histórico</button>
+        <p id="status-salvar" class="texto-apoio" role="status"></p>
+        <details class="detalhe-item"><summary>Como esta leitura foi feita</summary><p>O app comparou cada valor que você conferiu com a faixa impressa no seu próprio laudo, e não com uma tabela de fora. Item sem faixa no laudo aparece como "sem faixa para comparar" e não entra na conta do sinal verde. O sinal segue o pior item do exame. Quem interpreta o exame no seu contexto é o médico.</p></details>
+      </div>
     </div>
 
-    <!-- v13: o aviso de urgência vem ANTES das perguntas -->
-    <div id="area-alertas"></div>
-
-    <!-- v11: perguntas para fazer ao médico, logo abaixo do farol -->
-    <div id="perguntas-medico"></div>
-
-
-    <div class="cartao">
-      <h2>Seus exames, por área do corpo</h2>
-      <p class="texto-apoio">As áreas com algo fora da faixa vêm primeiro. Na barra, o trecho verde é a faixa do seu laudo e o ponto é o seu valor.</p>
+    <div id="aba-exames" class="aba-painel" role="tabpanel" aria-labelledby="aba-b-exames">
+      <p class="texto-apoio">O que está fora da faixa vem primeiro. Na régua, o trecho verde é a faixa do seu laudo e o ponto é o seu valor.</p>
       <p id="resumo-pessoa-resultado" class="texto-apoio"></p>
       <div id="lista-resultados"></div>
     </div>
 
-    <div class="cartao">
-      <h2>Qual especialista procurar</h2>
-      <div id="texto-especialidade"></div>
-      <p class="texto-apoio">Esta sugestão é apenas uma orientação de caminho, não é um encaminhamento médico formal. Só um médico pode interpretar este resultado no seu contexto.</p>
+    <div id="aba-perguntas" class="aba-painel" role="tabpanel" aria-labelledby="aba-b-perguntas">
+      <div id="perguntas-medico"></div>
+      <div class="cartao">
+        <h2>Qual especialista procurar</h2>
+        <div id="texto-especialidade"></div>
+        <p class="texto-apoio">É só uma orientação de caminho, não um encaminhamento médico.</p>
+      </div>
     </div>
 
-    <div class="cartao">
-      <h2>Dados para o médico</h2>
-      <p>Estes dados vão no alto do PDF e ajudam o médico a ler o exame. São opcionais e não saem do aparelho até você compartilhar.</p>
-      <label class="campo-solto">Nome do paciente
+    <div id="aba-medico" class="aba-painel" role="tabpanel" aria-labelledby="aba-b-medico">
+      <div class="cartao">
+        <h2>Leve para a consulta</h2>
+        <p>O resumo cabe em uma página e já vem na ordem que o médico lê. Preencha os dados abaixo para ele ficar completo.</p>
+        <button id="btn-imprimir" class="botao-principal"><svg class="ic" aria-hidden="true"><use href="#i-exame"/></svg>Ver e enviar o PDF</button>
+        <button id="btn-modo-consulta" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-medico"/></svg>Mostrar na tela ao médico</button>
+        <details class="detalhe-item"><summary>Enviar só o texto</summary>
+          <a id="btn-whatsapp" class="botao-secundario" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg>Enviar o texto pelo WhatsApp</a>
+          <button id="btn-compartilhar" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-enviar"/></svg>Compartilhar o texto</button>
+          <button id="btn-copiar" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-copiar"/></svg>Copiar o texto</button>
+        </details>
+        <p id="status-compartilhar" class="texto-apoio" role="status"></p>
+        <div id="painel-copiar" class="escondida">
+        <p class="texto-apoio">A cópia automática não funcionou neste aparelho. Toque dentro da caixa abaixo, selecione todo o texto e copie, para colar onde quiser (por exemplo, no WhatsApp):</p>
+        <textarea id="texto-copiar" readonly rows="10"></textarea>
+      </div>
+      </div>
+      <div class="cartao">
+        <h2>Dados do exame</h2>
+        <p class="texto-apoio">Opcionais. Vão no alto do PDF.</p>
+        <label class="campo-solto">Nome do paciente
         <input type="text" id="campo-nome-paciente" autocomplete="off">
       </label>
       <label class="campo-solto">Data da coleta (está no laudo)
@@ -269,24 +288,8 @@
       <label class="campo-solto">Estava em jejum?
         <select id="campo-jejum"><option value="">Não informar</option><option value="sim">Sim</option><option value="não">Não</option><option value="não sabe">Não sei</option></select>
       </label>
-    </div>
-
-    <div class="cartao">
-      <h2>Comparar com um exame anterior</h2>
-      <p>Se quiser, guarde este exame <strong>neste aparelho</strong> para comparar com o próximo exame que você fizer. A comparação mostra apenas os números, um ao lado do outro, e a situação de cada valor em relação à faixa de referência do seu próprio laudo. <strong>Ela não diz se a sua saúde melhorou ou piorou</strong> — só um médico pode interpretar a evolução no seu contexto.</p>
-      <p class="texto-apoio">O exame é salvo com a data da coleta preenchida acima. Se ela estiver em branco, o app usa a data de hoje.</p>
-      <button id="btn-salvar-exame" class="botao-secundario">💾 Salvar este exame neste aparelho</button>
-      <button id="btn-comparar-salvo" class="botao-secundario escondida">Comparar com o exame salvo neste aparelho</button>
-      <button id="btn-comparar-demo" class="botao-secundario">Comparar com um exame anterior de demonstração (fictício)</button>
-      <button id="btn-apagar-salvo" class="botao-link escondida">Apagar o exame salvo deste aparelho</button>
-      <p id="status-comparacao" class="texto-apoio" role="status"></p>
-      <div id="lista-historico"></div>
-      <div id="area-evolucao"></div>
-      <div id="area-comparacao"></div>
-    </div>
-
-    <div class="cartao">
-      <h2>Meus remédios</h2>
+      </div>
+      <div class="cartao"><h2>Meus remédios</h2>
       <p>Liste os remédios que você toma, do seu jeito. A lista entra no resumo que você leva ao médico — é ele (ou o farmacêutico) quem pode conferir doses e combinações. <strong>O app não confere remédios nem sugere doses.</strong> A lista fica salva só neste aparelho.</p>
       <div class="grade-campos">
         <label>Nome do remédio
@@ -299,61 +302,65 @@
       <button id="btn-med-add" class="botao-secundario">Adicionar à lista</button>
       <div id="lista-medicamentos"></div>
     </div>
-
-    <div class="cartao">
-      <h2>Anotações para o médico</h2>
+      <div class="cartao"><h2>Anotações para o médico</h2>
       <p>Se quiser, anote aqui, com as suas palavras, o que pode ajudar o médico a ler este exame: remédios que você toma, sintomas que sente, dúvidas que tem. A anotação entra no resumo que você compartilha ou imprime — e fica só neste aparelho até você compartilhar.</p>
       <textarea id="campo-anotacoes" rows="4" placeholder="Ex.: tomo remédio para pressão todos os dias; senti cansaço nas últimas semanas."></textarea>
-      <label style="display:block; margin-top:12px;">Data que o médico pediu para voltar ou repetir o exame (se ele tiver marcado)
+      <label class="campo-solto">Data que o médico pediu para voltar ou repetir o exame (se ele tiver marcado)
         <input type="date" id="campo-retorno">
       </label>
       <p class="texto-apoio">Essa data é a que o <strong>seu médico</strong> marcou — o app não marca prazos. Ela fica anotada junto do exame salvo, para você não esquecer.</p>
-      <button id="btn-agenda" class="botao-secundario">📅 Criar lembrete na agenda</button>
+      <button id="btn-agenda" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg>Criar lembrete na agenda</button>
       <p id="status-agenda" class="texto-apoio" role="status"></p>
     </div>
-
-    <div class="cartao">
-      <button class="botao-secundario" data-ir-urina>Incluir exame de urina no resumo</button>
-      <button id="btn-modo-consulta" class="botao-principal">🩺 Modo consulta: mostrar ao médico</button>
-      <a id="btn-whatsapp" class="botao-principal" href="#" target="_blank" rel="noopener">💬 Enviar o resumo pelo WhatsApp</a>
-      <button id="btn-compartilhar" class="botao-secundario">📤 Compartilhar o resumo em texto</button>
-      <button id="btn-copiar" class="botao-secundario">📋 Copiar o resumo</button>
-      <button id="btn-imprimir" class="botao-secundario">🖨️ Exportar resumo para levar ao médico (PDF)</button>
-      <p id="status-compartilhar" class="texto-apoio" role="status"></p>
-      <div id="painel-copiar" class="escondida">
-        <p class="texto-apoio">A cópia automática não funcionou neste aparelho. Toque dentro da caixa abaixo, selecione todo o texto e copie, para colar onde quiser (por exemplo, no WhatsApp):</p>
-        <textarea id="texto-copiar" readonly rows="10"></textarea>
-      </div>
-      <button id="btn-novo-exame" class="botao-secundario">Analisar outro exame</button>
-      <button class="botao-secundario" data-ir-vacinas>💉 Conhecimento: Calendário de Vacinação</button>
-      <button class="botao-secundario" data-ir-glossario>📖 Conhecimento: Buscar um exame ou palavra do laudo</button>
+      <div class="cartao cartao-lista"><button class="linha-acao" data-ir-urina><svg class="ic" aria-hidden="true"><use href="#i-urina"/></svg><span><strong>Incluir exame de urina</strong><small>O que você marcar entra no resumo</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button></div>
     </div>
-
-    <div class="cartao aviso-ia">
-      <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
-    </div>
+    <p class="aviso-fixo">Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</p>
   </section>
 
-  <!-- ============ TELA 5: CALENDÁRIO DE VACINAÇÃO (informativo, independente) ============ -->
-  <!-- ============ TELA: GLOSSÁRIO (conhecimento, separado do resultado) ============ -->
-<section id="tela-glossario" class="tela escondida">
-  <div class="cartao">
-    <h2>Exames e palavras do laudo, explicados</h2>
-    <p>Termos que aparecem nos laudos, explicados em linguagem simples. Esta seção é só conhecimento: ela <strong>não</strong> faz parte do resultado do seu exame e não interpreta os seus valores.</p>
-    <h3>Buscar um exame</h3>
-    <label class="campo-solto">Nome ou sigla do exame
-      <input type="search" id="campo-busca-exame" placeholder="Ex.: ferritina, TGP" autocomplete="off">
+  <!-- ============ HISTÓRICO ============ -->
+  <section id="tela-historico" class="tela escondida">
+    <h2 class="titulo-tela">Histórico</h2>
+    <p id="historico-de-quem" class="texto-apoio"></p>
+    <div id="historico-vazio" class="cartao vazio">
+      <svg class="ic" aria-hidden="true"><use href="#i-historico"/></svg>
+      <p><strong>Nenhum exame salvo ainda.</strong></p>
+      <p>Depois de ler um exame, toque em "Salvar no histórico". Com dois ou mais, você vê como os números mudaram.</p>
+      <button id="btn-vazio-ler" class="botao-principal">Ler um exame</button>
+    </div>
+    <div id="lista-historico"></div>
+    <p id="status-comparacao" class="texto-apoio" role="status"></p>
+    <div id="area-comparacao"></div>
+    <div id="area-evolucao"></div>
+    <div class="escondida"><button id="btn-comparar-salvo"></button><button id="btn-apagar-salvo"></button></div>
+    <button id="btn-comparar-demo" class="botao-secundario">Ver uma comparação de demonstração (fictícia)</button>
+    <div class="cartao"><h2>Cópia de segurança</h2>
+      <p>Vai trocar de celular? Leve os exames salvos e a lista de remédios da pessoa escolhida em "De quem é este exame?" em um arquivo. Faça uma cópia para cada pessoa.</p>
+      <button id="btn-copia-criar" class="botao-secundario">Criar cópia de segurança</button>
+      <label class="opcao-envio" for="input-copia"><strong>Restaurar uma cópia</strong><span>Escolha o arquivo copia-exame-na-mao. O que já está neste aparelho é mantido.</span></label>
+      <input type="file" id="input-copia" accept=".json,application/json" class="entrada-arquivo" aria-label="Restaurar uma cópia de segurança">
+      <p class="texto-apoio"><strong>Atenção:</strong> quem abrir esse arquivo consegue ler seus exames. Não mande em grupos.</p>
+      <p id="status-copia" class="texto-apoio" role="status"></p></div>
+  </section>
+
+  <!-- ============ APRENDER ============ -->
+  <section id="tela-glossario" class="tela escondida">
+    <h2 class="titulo-tela">Aprender</h2>
+    <p class="texto-apoio">Conhecimento geral. Não interpreta os seus valores.</p>
+    <label class="campo-solto">Buscar um exame pelo nome, sigla ou assunto
+      <input type="search" id="campo-busca-exame" placeholder="Ex.: ferritina, TGP, fígado" autocomplete="off">
     </label>
     <p id="status-busca" class="texto-apoio" role="status"></p>
     <div id="lista-busca"></div>
-    <h3>Palavras explicadas</h3>
-    <div id="lista-glossario"></div>
-    <button id="btn-voltar-glossario" class="botao-secundario">Voltar ao início</button>
-  </div>
-</section>
+    <div class="cartao cartao-lista">
+      <h2>Mais para ler</h2>
+      <button class="linha-acao" data-ir-urina><svg class="ic" aria-hidden="true"><use href="#i-urina"/></svg><span><strong>Exame de urina</strong><small>Entenda item por item</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>
+      <button class="linha-acao" data-ir-vacinas><svg class="ic" aria-hidden="true"><use href="#i-vacina"/></svg><span><strong>Calendário de vacinação</strong><small>Por fase da vida, do bebê ao idoso</small></span><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></button>
+    </div>
+    <div class="cartao"><h2>Palavras do laudo</h2><div id="lista-glossario"></div></div>
+    <button id="btn-voltar-glossario" class="botao-link">Voltar</button>
+  </section>
 
-<!-- ============ TELA: URINA (v16) ============ -->
-<section id="tela-urina" class="tela escondida">
+  <section id="tela-urina" class="tela escondida">
   <div class="cartao">
     <h2>Exame de urina</h2>
     <p>Olhe o seu laudo e marque como veio cada item. O app explica o que pode significar. <strong>Não é um diagnóstico.</strong></p>
@@ -365,8 +372,7 @@
   </div>
 </section>
 
-<!-- ============ TELA: MODO CONSULTA (v15) ============ -->
-<section id="tela-consulta" class="tela escondida">
+  <section id="tela-consulta" class="tela escondida">
   <div class="cartao">
     <h2>Resumo para a consulta</h2>
     <div id="conteudo-consulta"></div>
@@ -374,9 +380,9 @@
   </div>
 </section>
 
-<section id="tela-vacinas" class="tela escondida">
-    <div class="cartao aviso-ia">
-      <h2>💉 Conhecimento: Calendário de Vacinação</h2>
+  <section id="tela-vacinas" class="tela escondida">
+    <div class="cartao">
+      <h2>Calendário de vacinação</h2>
       <p><strong>Seção de conhecimento — isto não faz parte do resultado do seu exame. É o calendário oficial de vacinação, para você conhecer as vacinas de cada fase da vida.</strong></p>
       <p>Esta seção reproduz, em linguagem simples, o <strong>calendário oficial público do Programa Nacional de Imunizações (PNI), do Ministério da Saúde</strong>. Ela é <strong>apenas informativa</strong> e é independente da análise de exames: não usa os valores do seu laudo e não gera nenhuma recomendação personalizada.</p>
       <p><strong>O calendário oficial pode mudar.</strong> Confira sempre a sua <strong>caderneta de vacinação</strong> e a <strong>unidade de saúde (UBS) mais próxima</strong>. Quem aplica e decide sobre vacinas é o profissional de saúde — este app apenas mostra o que, no calendário oficial, consta para cada fase da vida.</p>
@@ -387,12 +393,23 @@
       <div id="conteudo-vacinas"></div>
     </div>
 
-    <div class="cartao aviso-ia">
+    <div class="cartao">
       <p>Na dúvida sobre qualquer vacina, leve a caderneta de vacinação à UBS mais próxima: lá o profissional de saúde confere o que já foi tomado e o que consta no calendário vigente para você e sua família.</p>
-      <button id="btn-voltar-vacinas" class="botao-principal">← Voltar ao início</button>
+      <button id="btn-voltar-vacinas" class="botao-principal">Voltar</button>
     </div>
   </section>
 
+  <section id="tela-resumo-doc" class="tela escondida">
+  <div class="cartao">
+    <div id="resumo-doc-conteudo"></div>
+    <button id="btn-enviar-pdf" class="botao-principal"><svg class="ic" aria-hidden="true"><use href="#i-enviar"/></svg>Enviar o PDF pelo WhatsApp</button>
+    <p class="texto-apoio">Toque no botão acima: o app cria o PDF deste resumo <strong>aqui mesmo, neste aparelho</strong> — sem usar a tela de impressão — e abre a tela de compartilhar do aparelho. Nela, escolha o <strong>WhatsApp</strong> e a pessoa para quem quer enviar. Se a tela de compartilhar não abrir neste navegador, o app baixa o PDF no aparelho: aí é só abrir a conversa no WhatsApp, tocar no clipe (anexar), escolher “Documento” e selecionar o arquivo do resumo.</p>
+    <p id="status-pdf" class="texto-apoio" role="status"></p>
+    <button id="btn-imprimir-agora" class="botao-secundario"><svg class="ic" aria-hidden="true"><use href="#i-imprimir"/></svg>Imprimir / Salvar em PDF</button>
+    <p class="texto-apoio">Se preferir imprimir: ao tocar em imprimir, o aparelho abre a tela de impressão — nela dá para imprimir ou guardar como PDF (no iPhone, na tela de impressão, toque no ícone de compartilhar para salvar o PDF nos Arquivos). Em alguns navegadores de dentro de aplicativo (como o do Instagram), essa tela de impressão não abre: nesse caso, use o botão de enviar o PDF acima — o conteúdo é o mesmo.</p>
+    <button id="btn-voltar-resultado" class="botao-secundario">Voltar ao resultado</button>
+  </div>
+</section>
 </main>
 
 <div id="aviso-versao" class="aviso-versao escondida" role="status">
@@ -401,24 +418,17 @@
 </div>
 
 <footer class="rodape">
-  <p>Versão <span id="numero-versao"></span></p>
-  <p>Exame na Mão · idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
+  <p>Exame na Mão, idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
   <p>Ferramenta informativa com inteligência artificial. Não é um serviço médico. Em caso de sintomas ou mal-estar, procure atendimento médico.</p>
+  <p>Versão <span id="numero-versao"></span></p>
 </footer>
 
-
-<!-- ============ TELA: DOCUMENTO DO RESUMO (PDF / impressão) ============ -->
-<section id="tela-resumo-doc" class="tela escondida">
-  <div class="cartao">
-    <div id="resumo-doc-conteudo"></div>
-    <button id="btn-enviar-pdf" class="botao-principal">📤 Enviar o PDF pelo WhatsApp</button>
-    <p class="texto-apoio">Toque no botão acima: o app cria o PDF deste resumo <strong>aqui mesmo, neste aparelho</strong> — sem usar a tela de impressão — e abre a tela de compartilhar do aparelho. Nela, escolha o <strong>WhatsApp</strong> e a pessoa para quem quer enviar. Se a tela de compartilhar não abrir neste navegador, o app baixa o PDF no aparelho: aí é só abrir a conversa no WhatsApp, tocar no clipe (anexar), escolher “Documento” e selecionar o arquivo do resumo.</p>
-    <p id="status-pdf" class="texto-apoio" role="status"></p>
-    <button id="btn-imprimir-agora" class="botao-secundario">🖨️ Imprimir / Salvar em PDF</button>
-    <p class="texto-apoio">Se preferir imprimir: ao tocar em imprimir, o aparelho abre a tela de impressão — nela dá para imprimir ou guardar como PDF (no iPhone, na tela de impressão, toque no ícone de compartilhar para salvar o PDF nos Arquivos). Em alguns navegadores de dentro de aplicativo (como o do Instagram), essa tela de impressão não abre: nesse caso, use o botão de enviar o PDF acima — o conteúdo é o mesmo.</p>
-    <button id="btn-voltar-resultado" class="botao-secundario">Voltar ao resultado</button>
-  </div>
-</section>
+<nav class="menu" aria-label="Menu principal">
+  <button data-menu="inicio"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg><span>Início</span></button>
+  <button data-menu="exame"><svg class="ic" aria-hidden="true"><use href="#i-exame"/></svg><span>Exame</span></button>
+  <button data-menu="historico"><svg class="ic" aria-hidden="true"><use href="#i-historico"/></svg><span>Histórico</span></button>
+  <button data-menu="aprender"><svg class="ic" aria-hidden="true"><use href="#i-aprender"/></svg><span>Aprender</span></button>
+</nav>
 
 <!-- ============ ÁREA DE IMPRESSÃO (resumo para o médico) ============ -->
 <div id="resumo-impressao"></div>
