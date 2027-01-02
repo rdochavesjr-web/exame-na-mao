@@ -427,7 +427,7 @@ a.botao-principal { text-align: center; text-decoration: none; box-sizing: borde
 .placar-dentro { border-color: #16a34a; background: #f0fdf4; color: #14532d; }
 .grafico-evolucao { width: 100%; height: auto; display: block; }
 .campo-solto { display: block; margin-top: 12px; }
-.campo-solto input { width: 100%; font-size: 1em; padding: 12px; border-radius: 12px; border: 1.5px solid #b6c6cc; background: #fff; color: #22303a; }
+.campo-solto input, .campo-solto select { width: 100%; font-size: 1em; padding: 12px; border-radius: 12px; border: 1.5px solid #b6c6cc; background: #fff; color: #22303a; }
 
 @media screen {
   body.tela-interna .topo { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-radius: 0 0 18px 18px; }
@@ -452,3 +452,38 @@ a.botao-principal { text-align: center; text-decoration: none; box-sizing: borde
   #tabela-conferencia .btn-remover { width: 100%; }
   #tabela-conferencia .btn-remover::after { content: " Remover"; }
 }
+
+/* ===== v14 (2027-01-02): resumo para o médico ===== */
+.resumo-medico h1 { font-size: 1.35em; color: #14532d; margin: 0 0 4px; }
+.resumo-medico h2 { font-size: 1.05em; color: #14532d; margin: 18px 0 6px; border: 0; padding: 0; }
+.rm-id { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin: 12px 0; }
+.rm-id dt { font-size: 0.82em; color: #40536b; }
+.rm-id dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.rm-alterados { background: #fdf0ee; border-radius: 10px; padding: 10px 14px; }
+.rm-alterados p, .rm-alterados ul { margin: 4px 0; }
+.rm-alterados ul { padding-left: 20px; }
+.rm-alterados li { color: #991b1b; }
+.resumo-medico .rm-grupo th { background: #e6f0ea; color: #14532d; text-align: left; }
+.rm-alerta { font-size: 0.92em; }
+
+/* ===== v15 (2027-01-02): busca e modo consulta ===== */
+@media screen { body.modo-consulta .topo, body.modo-consulta .rodape { display: none; } }
+.mc-id { font-size: 0.95em; }
+#conteudo-consulta h3 { color: #14532d; margin: 20px 0 8px; }
+#conteudo-consulta ul { padding-left: 22px; }
+.mc-item { display: flex; flex-direction: column; border-left: 6px solid #b91c1c; background: #fdf3f2; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.mc-nome { font-weight: 700; }
+.mc-valor { font-size: 1.6em; font-weight: 700; color: #991b1b; line-height: 1.25; }
+
+/* ===== v16 (2027-01-02): criador, foto, perfis e urina ===== */
+.credito-criador { margin: 10px 0; }
+.nome-criador { font-size: 1.3em; font-weight: 700; color: #14532d; margin: 6px 0; line-height: 1.3; }
+@media screen { .topo .credito-criador { color: #ffffff; font-size: 1.05em; } body.tela-interna .topo .credito-criador { display: none; } }
+.aviso-curto { background: #fffbeb; border: 1px solid #d97706; border-radius: 12px; padding: 12px 14px; }
+.rolar-foto { max-height: 45vh; overflow: auto; margin-bottom: 14px; }
+.rolar-foto img { width: 180%; max-width: none; display: block; }
+#rotulo-check-foto { display: none; }
+#conferencia-foto:not(.escondida) ~ #rotulo-check-foto { display: flex; }
+.aviso-virgula { color: #92400e; font-weight: 700; }
+@media screen and (max-width: 680px) { #tabela-conferencia td.aviso-virgula { grid-column: 1 / -1; order: -1; } #tabela-conferencia td.aviso-virgula::before { content: none; } #tabela-conferencia td:last-child.aviso-virgula ~ td { grid-column: auto; } #tabela-conferencia tr:has(.aviso-virgula) td:nth-child(6) { grid-column: 1 / -1; } }
+.item-urina { border-bottom: 1px solid #d7e0e4; padding-bottom: 12px; }

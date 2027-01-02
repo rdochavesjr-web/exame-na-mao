@@ -11,7 +11,7 @@
    NENHUM dado de exame passa por aqui: o service worker só guarda
    arquivos do programa, nunca conteúdo do usuário.
    ===================================================================== */
-var CACHE = "exame-na-mao-v7";
+var CACHE = "exame-na-mao-v10";
 var ARQUIVOS_APP = [
   "./",
   "./index.html",
@@ -24,6 +24,8 @@ var ARQUIVOS_APP = [
 ];
 /* Imagens: se alguma faltar, o modo sem internet continua funcionando. */
 var ARQUIVOS_OPCIONAIS = [
+  "./revisao.html",
+  "./revisao.js",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",

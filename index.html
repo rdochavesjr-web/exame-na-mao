@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Exame na Mão — Piloto interno</title>
 <meta name="description" content="Uma ajuda calma para entender o que está escrito no seu exame de sangue. Ferramenta informativa com inteligência artificial — não é um diagnóstico.">
+<meta name="author" content="Raimundo Pereira Moreira Chaves Júnior">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,6 +21,7 @@
 <header class="topo">
   <h1>🩸 Exame na Mão</h1>
   <p class="subtitulo">Uma ajuda calma para entender o que está escrito no seu exame de sangue.</p>
+  <p class="credito-criador">Idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
   <p class="selo-piloto">Piloto interno de testes — ainda não é um produto lançado.</p>
   <button id="btn-acessibilidade" class="botao-acessibilidade" aria-pressed="false">A+ Letras grandes e contraste</button>
   <p class="texto-apoio">Se as letras estiverem pequenas para você, toque no botão acima: ele aumenta as letras e reforça o contraste de todo o aplicativo. Sua escolha fica guardada neste aparelho.</p>
@@ -44,7 +46,7 @@
 
     <div class="cartao">
       <h2>Sua privacidade</h2>
-      <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa já está dentro dele: nem a biblioteca de leitura de PDF vem de fora, e ele funciona sem internet. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar.</strong> E, nesse caso, vai apenas o resumo — para quem você escolher.</p>
+      <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa já está dentro dele: nem a biblioteca de leitura de PDF vem de fora, e ele funciona sem internet. Só na primeira foto o app baixa do próprio site o leitor de fotos (cerca de 6 MB); a sua foto não é enviada. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar.</strong> E, nesse caso, vai apenas o resumo — para quem você escolher.</p>
       <details class="detalhe-item"><summary>O que pode ficar guardado neste aparelho</summary><p>Algumas coisas podem ficar guardadas <strong>neste aparelho</strong>, e só se você quiser: a sua escolha de letras grandes (para o app abrir sempre do seu jeito); os exames que você salvar para comparar depois (até 10, no histórico); a sua lista de remédios; e as anotações que você escrever. Você pode apagar tudo isso quando quiser, nos mesmos lugares onde salvou. Nada disso sai do aparelho sem você compartilhar.</p></details>
       <label class="consentimento">
         <input type="checkbox" id="check-consentimento">
@@ -69,21 +71,39 @@
     </div>
 
     <div class="cartao">
-      <h2>Sobre este app</h2>
-      <p>App idealizado e de propriedade de Raimundo Pereira Moreira Chaves Júnior. Criado para ajudar pessoas a entender seus exames com calma e segurança.</p>
+      <h2>Quem criou o app</h2>
+      <p class="nome-criador">Raimundo Pereira Moreira Chaves Júnior</p>
+      <p>Idealizador e proprietário do Exame na Mão, criado para ajudar pessoas a entender seus exames com calma e segurança.</p>
       <p>Os textos deste piloto ainda aguardam a revisão de um profissional de saúde. É por isso que ele é um <strong>piloto interno de testes</strong>, e não um produto lançado.</p>
+      <p><a href="revisao.html">Sou profissional de saúde e quero revisar os textos</a></p>
     </div>
 
     <div class="cartao">
       <h2>💉 Conhecimento: Calendário de Vacinação</h2>
       <p>Veja, em linguagem simples, as vacinas que constam no calendário oficial do Ministério da Saúde para cada fase da vida — do bebê ao idoso. É uma seção só de conhecimento, à parte: <strong>não faz parte do resultado de nenhum exame</strong>.</p>
       <button class="botao-secundario" data-ir-vacinas>Conhecimento: Calendário de Vacinação</button>
-      <button class="botao-secundario" data-ir-glossario>Conhecimento: Palavras do laudo, explicadas</button>
+      <button class="botao-secundario" data-ir-glossario>Conhecimento: Buscar um exame ou palavra do laudo</button>
     </div>
   </section>
 
   <!-- ============ TELA 2: ENTRADA DO EXAME + DADOS DA PESSOA ============ -->
   <section id="tela-entrada" class="tela escondida">
+    <div class="cartao">
+      <h2>De quem é este exame?</h2>
+      <label class="campo-solto">Pessoa
+        <select id="select-perfil"></select>
+      </label>
+      <details class="detalhe-item"><summary>Adicionar alguém da família</summary>
+        <label class="campo-solto">Nome da pessoa
+          <input type="text" id="campo-perfil-novo" maxlength="60" autocomplete="off">
+        </label>
+        <button id="btn-perfil-criar" class="botao-secundario">Adicionar pessoa</button>
+        <p class="texto-apoio">Cada pessoa tem seu próprio histórico e sua lista de remédios, guardados só neste aparelho.</p>
+      </details>
+      <p id="status-perfil" class="texto-apoio" role="status"></p>
+      <button id="btn-perfil-apagar" class="botao-link escondida">Apagar esta pessoa e os exames dela</button>
+    </div>
+
     <div class="cartao">
       <h2>1. Seus dados (ajudam na leitura)</h2>
       <p class="texto-apoio">Idade e sexo mudam algumas faixas de referência. Altura e peso dão contexto aos resultados — e, junto com a creatinina, a idade e o sexo permitem estimar o trabalho dos rins, como os laboratórios fazem. Mesmo assim, <strong>a faixa que vale é sempre a impressa no seu laudo</strong>. Estes dados ficam só neste aparelho e não são enviados a nenhum servidor.</p>
@@ -120,15 +140,16 @@
 
       <label class="opcao-envio" for="input-foto">
         <strong>📷 Fotografar ou escanear o laudo em papel</strong>
-        <span>Neste piloto, a foto serve de referência para você: os valores são conferidos e digitados por você na próxima tela.</span>
+        <span>O app lê a foto aqui no aparelho e você confere cada número. Use boa luz, papel esticado e uma página por vez.</span>
       </label>
       <input type="file" id="input-foto" accept="image/*" class="entrada-arquivo" aria-label="Fotografar ou escanear o laudo em papel">
       <div id="area-foto" class="escondida">
         <img id="preview-foto" alt="Foto do laudo enviada">
-        <p class="texto-apoio">Guarde esta foto aberta ao preencher a próxima tela. Confira cada valor com calma.</p>
-        <button id="btn-foto-continuar" class="botao-principal">Continuar para a conferência</button>
+        
+        <button id="btn-foto-continuar" class="botao-secundario">Prefiro digitar olhando a foto</button>
       </div>
 
+      <button class="botao-secundario" data-ir-urina>Entender um exame de urina</button>
       <button id="btn-demo" class="botao-secundario">Usar um exame de demonstração (fictício)</button>
       <p id="status-leitura" class="texto-apoio" role="status"></p>
 
@@ -146,6 +167,16 @@
         <button id="btn-erro-digitar" class="botao-secundario">✍️ Digitar os valores eu mesmo</button>
       </div>
     </div>
+
+    <div class="cartao">
+      <h2>Cópia de segurança</h2>
+      <p>Vai trocar de celular? Leve os exames salvos e a lista de remédios da pessoa escolhida acima em um arquivo. Faça uma cópia para cada pessoa.</p>
+      <button id="btn-copia-criar" class="botao-secundario">Criar cópia de segurança</button>
+      <label class="opcao-envio" for="input-copia"><strong>Restaurar uma cópia</strong><span>Escolha o arquivo copia-exame-na-mao. O que já está neste aparelho é mantido.</span></label>
+      <input type="file" id="input-copia" accept=".json,application/json" class="entrada-arquivo" aria-label="Restaurar uma cópia de segurança">
+      <p class="texto-apoio"><strong>Atenção:</strong> quem abrir esse arquivo consegue ler seus exames. Não mande em grupos.</p>
+      <p id="status-copia" class="texto-apoio" role="status"></p>
+    </div>
   </section>
 
   <!-- ============ TELA 3: CONFERÊNCIA OBRIGATÓRIA ============ -->
@@ -157,6 +188,11 @@
       <h2>Confira os valores com calma</h2>
       <p>A leitura automática pode errar um número. <strong>Confira cada valor comparando com o seu laudo</strong> e corrija o que estiver diferente. A explicação só é gerada depois desta conferência: o que não foi conferido, não é analisado.</p>
       <p id="resumo-pessoa-conferencia" class="texto-apoio"></p>
+      <p id="aviso-urina" class="aviso-curto escondida">Este laudo também tem exame de urina. Essa parte não entra na lista abaixo: use "Entender um exame de urina", na tela anterior.</p>
+      <div id="conferencia-foto" class="escondida">
+        <p class="aviso-curto"><strong>Lido de uma foto.</strong> A leitura pode perder uma vírgula (13,8 virar 138) ou pular um exame. Compare tudo com a foto.</p>
+        <details class="detalhe-item" open><summary>Ver a foto</summary><div class="rolar-foto"><img id="foto-conferencia" alt="Foto do laudo, para comparar os valores"></div></details>
+      </div>
       <div class="tabela-rolagem">
         <table id="tabela-conferencia">
           <thead>
@@ -172,6 +208,7 @@
         <select id="select-novo-item" aria-label="Escolher exame para adicionar"></select>
         <button id="btn-adicionar" class="botao-secundario">+ Adicionar exame</button>
       </div>
+      <label id="rotulo-check-foto" class="consentimento"><input type="checkbox" id="check-foto"><span>Comparei cada número com a foto e corrigi o que estava diferente.</span></label>
       <p id="erro-conferencia" class="texto-erro escondida" role="alert"></p>
       <button id="btn-analisar" class="botao-principal">Conferi tudo — ver a explicação</button>
       <button id="btn-voltar-entrada" class="botao-link">← Voltar</button>
@@ -216,12 +253,26 @@
     </div>
 
     <div class="cartao">
-      <h2>Comparar com um exame anterior</h2>
-      <p>Se quiser, guarde este exame <strong>neste aparelho</strong> para comparar com o próximo exame que você fizer. A comparação mostra apenas os números, um ao lado do outro, e a situação de cada valor em relação à faixa de referência do seu próprio laudo. <strong>Ela não diz se a sua saúde melhorou ou piorou</strong> — só um médico pode interpretar a evolução no seu contexto.</p>
+      <h2>Dados para o médico</h2>
+      <p>Estes dados vão no alto do PDF e ajudam o médico a ler o exame. São opcionais e não saem do aparelho até você compartilhar.</p>
+      <label class="campo-solto">Nome do paciente
+        <input type="text" id="campo-nome-paciente" autocomplete="off">
+      </label>
       <label class="campo-solto">Data da coleta (está no laudo)
         <input type="date" id="campo-data-coleta">
       </label>
-      <p class="texto-apoio">Se ficar em branco, o app usa a data de hoje.</p>
+      <label class="campo-solto">Laboratório
+        <input type="text" id="campo-laboratorio" autocomplete="off">
+      </label>
+      <label class="campo-solto">Estava em jejum?
+        <select id="campo-jejum"><option value="">Não informar</option><option value="sim">Sim</option><option value="não">Não</option><option value="não sabe">Não sei</option></select>
+      </label>
+    </div>
+
+    <div class="cartao">
+      <h2>Comparar com um exame anterior</h2>
+      <p>Se quiser, guarde este exame <strong>neste aparelho</strong> para comparar com o próximo exame que você fizer. A comparação mostra apenas os números, um ao lado do outro, e a situação de cada valor em relação à faixa de referência do seu próprio laudo. <strong>Ela não diz se a sua saúde melhorou ou piorou</strong> — só um médico pode interpretar a evolução no seu contexto.</p>
+      <p class="texto-apoio">O exame é salvo com a data da coleta preenchida acima. Se ela estiver em branco, o app usa a data de hoje.</p>
       <button id="btn-salvar-exame" class="botao-secundario">💾 Salvar este exame neste aparelho</button>
       <button id="btn-comparar-salvo" class="botao-secundario escondida">Comparar com o exame salvo neste aparelho</button>
       <button id="btn-comparar-demo" class="botao-secundario">Comparar com um exame anterior de demonstração (fictício)</button>
@@ -255,9 +306,13 @@
         <input type="date" id="campo-retorno">
       </label>
       <p class="texto-apoio">Essa data é a que o <strong>seu médico</strong> marcou — o app não marca prazos. Ela fica anotada junto do exame salvo, para você não esquecer.</p>
+      <button id="btn-agenda" class="botao-secundario">📅 Criar lembrete na agenda</button>
+      <p id="status-agenda" class="texto-apoio" role="status"></p>
     </div>
 
     <div class="cartao">
+      <button class="botao-secundario" data-ir-urina>Incluir exame de urina no resumo</button>
+      <button id="btn-modo-consulta" class="botao-principal">🩺 Modo consulta: mostrar ao médico</button>
       <a id="btn-whatsapp" class="botao-principal" href="#" target="_blank" rel="noopener">💬 Enviar o resumo pelo WhatsApp</a>
       <button id="btn-compartilhar" class="botao-secundario">📤 Compartilhar o resumo em texto</button>
       <button id="btn-copiar" class="botao-secundario">📋 Copiar o resumo</button>
@@ -269,7 +324,7 @@
       </div>
       <button id="btn-novo-exame" class="botao-secundario">Analisar outro exame</button>
       <button class="botao-secundario" data-ir-vacinas>💉 Conhecimento: Calendário de Vacinação</button>
-      <button class="botao-secundario" data-ir-glossario>📖 Conhecimento: Palavras do laudo, explicadas</button>
+      <button class="botao-secundario" data-ir-glossario>📖 Conhecimento: Buscar um exame ou palavra do laudo</button>
     </div>
 
     <div class="cartao aviso-ia">
@@ -281,10 +336,39 @@
   <!-- ============ TELA: GLOSSÁRIO (conhecimento, separado do resultado) ============ -->
 <section id="tela-glossario" class="tela escondida">
   <div class="cartao">
-    <h2>Palavras do laudo, explicadas</h2>
+    <h2>Exames e palavras do laudo, explicados</h2>
     <p>Termos que aparecem nos laudos, explicados em linguagem simples. Esta seção é só conhecimento: ela <strong>não</strong> faz parte do resultado do seu exame e não interpreta os seus valores.</p>
+    <h3>Buscar um exame</h3>
+    <label class="campo-solto">Nome ou sigla do exame
+      <input type="search" id="campo-busca-exame" placeholder="Ex.: ferritina, TGP" autocomplete="off">
+    </label>
+    <p id="status-busca" class="texto-apoio" role="status"></p>
+    <div id="lista-busca"></div>
+    <h3>Palavras explicadas</h3>
     <div id="lista-glossario"></div>
     <button id="btn-voltar-glossario" class="botao-secundario">Voltar ao início</button>
+  </div>
+</section>
+
+<!-- ============ TELA: URINA (v16) ============ -->
+<section id="tela-urina" class="tela escondida">
+  <div class="cartao">
+    <h2>Exame de urina</h2>
+    <p>Olhe o seu laudo e marque como veio cada item. O app explica o que pode significar. <strong>Não é um diagnóstico.</strong></p>
+    <div class="alerta alerta-atencao"><p><strong>Procure atendimento no mesmo dia</strong> se houver febre, calafrios, dor forte nas costas, sangue visível na urina ou dificuldade para urinar. Na gravidez, mostre qualquer alteração ao médico logo.</p></div>
+    <div id="lista-urina"></div>
+    <div id="resultado-urina" aria-live="polite"></div>
+    <p class="texto-apoio">O que você marcar entra no resumo para o médico, junto com o exame de sangue.</p>
+    <button id="btn-voltar-urina" class="botao-principal">Voltar</button>
+  </div>
+</section>
+
+<!-- ============ TELA: MODO CONSULTA (v15) ============ -->
+<section id="tela-consulta" class="tela escondida">
+  <div class="cartao">
+    <h2>Resumo para a consulta</h2>
+    <div id="conteudo-consulta"></div>
+    <button id="btn-sair-consulta" class="botao-secundario">Voltar ao resultado</button>
   </div>
 </section>
 
@@ -310,6 +394,7 @@
 </main>
 
 <footer class="rodape">
+  <p>Exame na Mão · idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
   <p>Ferramenta informativa com inteligência artificial. Não é um serviço médico. Em caso de sintomas ou mal-estar, procure atendimento médico.</p>
 </footer>
 
