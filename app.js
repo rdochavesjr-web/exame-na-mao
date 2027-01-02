@@ -1361,6 +1361,262 @@ function montarResumoImpressao(itens, especialidades, urgencias, atencoes, semCo
     '<p class="texto-apoio">Resumo gerado com o app Exame na Mão — ferramenta informativa, não é um diagnóstico.</p>';
 }
 
+/* ---------- PDF GERADO PELO PRÓPRIO APP (v12, 2027-01-01) ----------
+   Pedido do Raimundo: o botão de imprimir não abre a tela de impressão
+   no navegador de dentro do Instagram (window.print não funciona lá) e
+   ele quer o PDF justamente para ENVIAR PELO WHATSAPP. Solução: o app
+   monta o PDF ele mesmo, aqui no aparelho, sem window.print e sem
+   nenhuma biblioteca nova — um gerador mínimo e próprio de PDF de
+   texto (A4, Helvetica do próprio padrão PDF, várias páginas), a
+   partir do MESMO texto do resumo para o médico (montarResumoMedico-
+   Texto): mesmo conteúdo, mesmos avisos, mesma identificação do app.
+   Nada de conteúdo clínico novo: é só o resumo que o app já produz. */
+
+/* Larguras das fontes Helvetica (unidades de 1/1000), tabela AFM
+   resumida da faixa ASCII; fora dela, usam-se os mapas abaixo e o
+   padrão 556. Servem só para quebrar as linhas sem estourar a margem. */
+var PDF_LARG_ASCII = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,222,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var PDF_LARG_ASCII_NEG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,611,975,667,667,722,722,667,611,778,722,278,556,667,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,222,556,611,556,556,556,278,611,611,278,278,556,278,889,611,611,611,389,556,278,611,556,722,556,556,500,334,260,334,584];
+var PDF_LARG_ALTA = { 160:278, 161:333, 166:260, 168:333, 169:737, 170:370, 171:556, 172:584, 174:737, 175:333, 176:400, 177:584, 178:333, 179:333, 180:333, 181:556, 183:278, 184:333, 185:333, 186:365, 188:834, 189:834, 190:834, 191:611, 192:667, 193:667, 194:667, 195:667, 196:667, 197:667, 198:1000, 199:722, 200:667, 201:667, 202:667, 203:667, 204:278, 205:278, 206:278, 207:278, 208:722, 209:722, 210:778, 211:778, 212:778, 213:778, 214:778, 215:584, 216:778, 217:722, 218:722, 219:722, 220:722, 221:667, 222:667, 223:611, 230:889, 236:278, 237:278, 238:278, 239:278, 247:584, 253:500, 255:500 };
+var PDF_LARG_ESPECIAL = { 128:556, 133:1000, 134:556, 135:556, 145:278, 146:278, 147:355, 148:355, 149:556, 150:556, 151:1000, 153:1000 };
+
+/* Converte o texto do resumo para a sequência de bytes WinAnsi do PDF.
+   Acentos do português passam direto (Latin-1 = WinAnsi acima de 160);
+   pontuação tipográfica é mapeada; símbolos sem equivalente (✓,
+   setas, emoji) são retirados — o texto ao redor continua dizendo o
+   mesmo (ex.: "Semáforo deste exame: Dentro da faixa."). */
+function pdfCodificarTexto(s) {
+  var bytes = [];
+  s = String(s == null ? "" : s);
+  for (var i = 0; i < s.length; i++) {
+    var cp = s.charCodeAt(i);
+    if (cp === 0x2713 || cp === 0x2714 || cp === 0x2191 || cp === 0x2193) continue; /* ✓ e setas ↑↓: fora */
+    if (cp === 0x2192) { bytes.push(45, 62); continue; } /* → vira -> */
+    if (cp === 0x20AC) { bytes.push(128); continue; }
+    if (cp === 0x2026) { bytes.push(133); continue; }
+    if (cp === 0x2020) { bytes.push(134); continue; }
+    if (cp === 0x2021) { bytes.push(135); continue; }
+    if (cp === 0x2018) { bytes.push(145); continue; }
+    if (cp === 0x2019) { bytes.push(146); continue; }
+    if (cp === 0x201C) { bytes.push(147); continue; }
+    if (cp === 0x201D) { bytes.push(148); continue; }
+    if (cp === 0x2022) { bytes.push(149); continue; }
+    if (cp === 0x2013) { bytes.push(150); continue; }
+    if (cp === 0x2014) { bytes.push(151); continue; }
+    if (cp === 0x2122) { bytes.push(153); continue; }
+    if (cp === 0x03BC) { bytes.push(181); continue; } /* μ grego = µ */
+    if (cp === 9) { bytes.push(32); continue; }
+    if (cp < 32) continue;
+    if (cp <= 255) { bytes.push(cp); continue; }
+    /* qualquer outro símbolo sem equivalente: fora, sem quebrar o PDF */
+  }
+  return bytes;
+}
+function pdfLarguraByte(b, negrito) {
+  if (b >= 32 && b <= 126) return (negrito ? PDF_LARG_ASCII_NEG : PDF_LARG_ASCII)[b - 32];
+  if (b >= 128 && b <= 159) return PDF_LARG_ESPECIAL[b] || 556;
+  if (b >= 160) return PDF_LARG_ALTA[b] || 556;
+  return 556;
+}
+function pdfLarguraBytes(bytes, tamanho, negrito) {
+  var soma = 0;
+  for (var i = 0; i < bytes.length; i++) soma += pdfLarguraByte(bytes[i], negrito);
+  return soma * tamanho / 1000;
+}
+/* Quebra uma linha (já codificada) em trechos que cabem na largura. */
+function pdfQuebrarBytes(bytes, tamanho, negrito, larguraMax) {
+  var palavras = [], atual = [];
+  bytes.forEach(function (b) {
+    if (b === 32) { if (atual.length) { palavras.push(atual); atual = []; } }
+    else atual.push(b);
+  });
+  if (atual.length) palavras.push(atual);
+  var linhas = [], linha = [];
+  palavras.forEach(function (p) {
+    var tentativa = linha.length ? linha.concat([32], p) : p;
+    if (pdfLarguraBytes(tentativa, tamanho, negrito) <= larguraMax || !linha.length) linha = tentativa;
+    else { linhas.push(linha); linha = p; }
+  });
+  if (linha.length || !linhas.length) linhas.push(linha);
+  return linhas;
+}
+function pdfHex(bytes) {
+  var h = "";
+  for (var i = 0; i < bytes.length; i++) {
+    var x = bytes[i].toString(16);
+    h += (x.length < 2 ? "0" : "") + x;
+  }
+  return h;
+}
+/* Texto dos metadados (título/criador) em UTF-16BE com BOM — é a
+   codificação que os leitores de PDF esperam fora do texto da página. */
+function pdfHexUTF16(s) {
+  var h = "feff";
+  s = String(s == null ? "" : s);
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i).toString(16);
+    while (c.length < 4) c = "0" + c;
+    h += c;
+  }
+  return h;
+}
+
+/* Monta as páginas do PDF a partir do texto do resumo: devolve um
+   array de páginas, cada uma com suas operações de desenho
+   {fonte, tamanho, x, y, cinza, bytes}. */
+function pdfMontarPaginas(texto) {
+  var LARG_PAG = 595.28, MARGEM = 48, UTIL = LARG_PAG - 2 * MARGEM - 4;
+  var TOPO = 782, FUNDO = 56;
+  var paginas = [], ops = [];
+  var y = TOPO;
+  function novaPagina() { paginas.push(ops); ops = []; y = TOPO; }
+  function desenhar(fonte, tamanho, x, bytesLinha, cinza) {
+    ops.push({ fonte: fonte, tamanho: tamanho, x: x, y: y, cinza: cinza || 0, bytes: bytesLinha });
+  }
+  var brutas = String(texto == null ? "" : texto).split("\n");
+  var primeiroTexto = true;
+  brutas.forEach(function (bruta) {
+    var linhaTxt = bruta.replace(/\s+$/, "");
+    if (!linhaTxt) { y -= 7; if (y < FUNDO) novaPagina(); return; }
+    var ehTitulo = primeiroTexto;
+    primeiroTexto = false;
+    var ehSecao = !ehTitulo && linhaTxt.length >= 4 && !/^- /.test(linhaTxt) &&
+      /[A-ZÀ-Þ]/.test(linhaTxt) && linhaTxt === linhaTxt.toUpperCase();
+    var ehUrgente = /^! /.test(linhaTxt);
+    var ehItem = /^- /.test(linhaTxt);
+    var fonte = (ehTitulo || ehSecao || ehUrgente) ? "F2" : "F1";
+    var negrito = fonte === "F2";
+    var tamanho = ehTitulo ? 15 : ehSecao ? 11.5 : 10.5;
+    var altura = ehTitulo ? 24 : ehSecao ? 19 : 15;
+    var recuo = ehItem ? 14 : 0;
+    var corpo = ehUrgente ? linhaTxt.slice(2) : linhaTxt;
+    var pedacos = pdfQuebrarBytes(pdfCodificarTexto(corpo), tamanho, negrito, UTIL - recuo);
+    var precisa = (ehSecao ? 7 : 0) + altura * Math.min(pedacos.length, 2);
+    if (y - precisa < FUNDO && ops.length) novaPagina();
+    if (ehSecao) y -= 7;
+    pedacos.forEach(function (pedaco, idx) {
+      if (y - altura < FUNDO && ops.length) novaPagina();
+      desenhar(fonte, tamanho, MARGEM + (idx > 0 ? recuo : 0), pedaco, 0);
+      y -= altura;
+    });
+  });
+  novaPagina();
+  /* Rodapé de cada página: identificação do app + número da página. */
+  var rodape = "Exame na Mão — resumo informativo, não é um diagnóstico";
+  paginas.forEach(function (pg, i) {
+    var txt = rodape + " · Página " + (i + 1) + " de " + paginas.length;
+    var b = pdfCodificarTexto(txt);
+    var x = (LARG_PAG - pdfLarguraBytes(b, 8, false)) / 2;
+    pg.push({ fonte: "F1", tamanho: 8, x: x, y: 32, cinza: 0.35, bytes: b });
+  });
+  return paginas;
+}
+
+/* Gera os bytes do PDF completo (cabeçalho, objetos, xref) do resumo. */
+function gerarBytesPDF(texto) {
+  var paginas = pdfMontarPaginas(texto);
+  var objetos = [];
+  objetos[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  var filhos = paginas.map(function (_, i) { return (5 + 2 * i) + " 0 R"; }).join(" ");
+  objetos[2] = "<< /Type /Pages /Kids [" + filhos + "] /Count " + paginas.length + " >>";
+  objetos[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objetos[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  paginas.forEach(function (pg, i) {
+    var numPagina = 5 + 2 * i, numFluxo = 6 + 2 * i;
+    var fluxo = pg.map(function (op) {
+      return "BT /" + op.fonte + " " + op.tamanho + " Tf " + op.cinza + " g 1 0 0 1 " +
+        (Math.round(op.x * 100) / 100) + " " + (Math.round(op.y * 100) / 100) +
+        " Tm <" + pdfHex(op.bytes) + "> Tj ET";
+    }).join("\n");
+    objetos[numPagina] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] " +
+      "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + numFluxo + " 0 R >>";
+    objetos[numFluxo] = "<< /Length " + fluxo.length + " >>\nstream\n" + fluxo + "\nendstream";
+  });
+  var numInfo = 5 + 2 * paginas.length;
+  objetos[numInfo] = "<< /Title <" + pdfHexUTF16("Resumo do exame — Exame na Mão") +
+    "> /Creator <" + pdfHexUTF16("Exame na Mão — app informativo") + "> >>";
+  var total = numInfo;
+  var s = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n";
+  var desloc = {};
+  for (var n = 1; n <= total; n++) {
+    desloc[n] = s.length;
+    s += n + " 0 obj\n" + objetos[n] + "\nendobj\n";
+  }
+  var inicioXref = s.length;
+  s += "xref\n0 " + (total + 1) + "\n0000000000 65535 f \n";
+  for (var m = 1; m <= total; m++) {
+    var d = String(desloc[m]);
+    while (d.length < 10) d = "0" + d;
+    s += d + " 00000 n \n";
+  }
+  s += "trailer\n<< /Size " + (total + 1) + " /Root 1 0 R /Info " + numInfo + " 0 R >>\nstartxref\n" + inicioXref + "\n%%EOF";
+  var bytes = new Uint8Array(s.length);
+  for (var k = 0; k < s.length; k++) bytes[k] = s.charCodeAt(k) & 0xff;
+  return bytes;
+}
+
+/* Cria o arquivo PDF do resumo atual (Blob + File, quando o aparelho
+   oferece File). Devolve null quando não há resumo ou não há Blob. */
+function gerarArquivoPDFResumo() {
+  if (!ultimoResultado || !ultimoResultado.textoResumo) return null;
+  if (typeof Blob === "undefined") return null;
+  var bytes = gerarBytesPDF(ultimoResultado.textoResumo);
+  var blob = new Blob([bytes], { type: "application/pdf" });
+  var nome = "resumo-exame-na-mao.pdf";
+  var arquivo = null;
+  if (typeof File !== "undefined") {
+    try { arquivo = new File([blob], nome, { type: "application/pdf" }); } catch (e) { arquivo = null; }
+  }
+  return { blob: blob, arquivo: arquivo, nome: nome };
+}
+
+/* Saída de reserva: baixa o PDF gerado no aparelho, para a pessoa
+   anexar o arquivo na conversa (clipe do WhatsApp → documento). */
+function baixarPDFResumo(blob, nome) {
+  var status = document.getElementById("status-pdf");
+  try {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { if (a.remove) a.remove(); } catch (e) { /* sem problema */ }
+      try { URL.revokeObjectURL(url); } catch (e) { /* sem problema */ }
+    }, 4000);
+    if (status) status.textContent = "O PDF foi criado e baixado neste aparelho. Para enviar pelo WhatsApp: abra a conversa, toque no clipe (anexar), escolha “Documento” e selecione o arquivo “" + nome + "”.";
+  } catch (e) {
+    if (status) status.textContent = "Não consegui baixar o PDF neste aparelho. Volte ao resultado e use “Enviar o resumo pelo WhatsApp” ou “Copiar o resumo” — o conteúdo é o mesmo.";
+  }
+}
+
+/* Ação principal da tela do resumo: gera o PDF e compartilha o ARQUIVO
+   (navigator.share com files — abre a folha do iOS/Android, onde está
+   o WhatsApp). Sem share de arquivo: baixa o PDF. Sem PDF: mensagem
+   clara com as saídas que já existem (WhatsApp em texto / copiar). */
+function compartilharPDFResumo() {
+  var status = document.getElementById("status-pdf");
+  var gerado = null;
+  try { gerado = gerarArquivoPDFResumo(); } catch (e) { gerado = null; }
+  if (!gerado) {
+    if (status) status.textContent = "Não consegui criar o PDF neste aparelho. Volte ao resultado e use “Enviar o resumo pelo WhatsApp” ou “Copiar o resumo” — o conteúdo é o mesmo.";
+    return;
+  }
+  var arquivo = gerado.arquivo;
+  if (arquivo && typeof navigator !== "undefined" && navigator.canShare &&
+      navigator.canShare({ files: [arquivo] }) && navigator.share) {
+    navigator.share({ files: [arquivo], title: "Resumo do exame — Exame na Mão" }).then(function () {
+      if (status) status.textContent = "PDF compartilhado.";
+    }).catch(function (erro) {
+      if (erro && erro.name === "AbortError") { if (status) status.textContent = ""; return; }
+      baixarPDFResumo(gerado.blob, gerado.nome);
+    });
+  } else {
+    baixarPDFResumo(gerado.blob, gerado.nome);
+  }
+}
+
 /* ---------- PWA (v3, 2026-12-30): app instalável e offline ----------
    Registra o service worker (sw.js), que guarda os arquivos do próprio
    app para ele abrir e funcionar sem internet depois da primeira
@@ -1587,6 +1843,7 @@ document.addEventListener("DOMContentLoaded", function () {
     mostrarTela("tela-resumo-doc");
   });
   document.getElementById("btn-imprimir-agora").addEventListener("click", function () { window.print(); });
+  document.getElementById("btn-enviar-pdf").addEventListener("click", compartilharPDFResumo);
   document.getElementById("btn-voltar-resultado").addEventListener("click", function () { mostrarTela("tela-resultado"); });
 
   document.getElementById("btn-novo-exame").addEventListener("click", function () {
