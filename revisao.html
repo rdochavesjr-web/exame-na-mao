@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Revisão profissional — Exame na Mão</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.rv-bloco { border: 1px solid #cfe3d4; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; background: #fff; }
+.rv-bloco h3 { margin: 0 0 8px; color: #14532d; }
+.rv-bloco p { margin: 6px 0; }
+.rv-op { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 8px; }
+.rv-op label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.rv-op input { width: 22px; height: 22px; }
+.rv-bloco textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid #b6c6cc; border-radius: 10px; }
+.rv-barra { position: sticky; top: 0; z-index: 2; background: #14532d; color: #fff; padding: 12px 16px; text-align: center; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topo"><h1>Revisão profissional</h1><p class="subtitulo">Exame na Mão · idealizado por Raimundo Pereira Moreira Chaves Júnior</p></header>
+<div class="rv-barra" id="progresso" role="status"></div>
+<main>
+  <div class="cartao">
+    <h2>Como revisar</h2>
+    <p>Estes são os textos e as regras que o app mostra hoje ao paciente. Para cada bloco, marque <strong>Aprovar</strong> ou <strong>Corrigir</strong>. Em Corrigir, escreva o que mudar e, se puder, a fonte.</p>
+    <p>As respostas ficam salvas neste aparelho até você enviar. Nada muda no app automaticamente.</p>
+    <label class="campo-solto">Nome<input type="text" id="rv-nome"></label>
+    <label class="campo-solto">Profissão e registro (ex.: CRM, CRBM, CRF)<input type="text" id="rv-registro"></label>
+  </div>
+  <div id="blocos"></div>
+  <div class="cartao">
+    <h2>Enviar a revisão</h2>
+    <p id="rv-falta"></p>
+    <button id="rv-enviar" class="botao-principal">Gerar o arquivo da revisão</button>
+    <p id="rv-status" class="texto-apoio" role="status"></p>
+  </div>
+</main>
+<script src="app.js"></script>
+<script src="revisao.js"></script>
+</body>
+</html>
