@@ -24,7 +24,7 @@
   <p class="credito-criador">Idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
   <p class="selo-piloto">Piloto interno de testes — ainda não é um produto lançado.</p>
   <button id="btn-acessibilidade" class="botao-acessibilidade" aria-pressed="false">A+ Letras grandes e contraste</button>
-  <p class="texto-apoio">Se as letras estiverem pequenas para você, toque no botão acima: ele aumenta as letras e reforça o contraste de todo o aplicativo. Sua escolha fica guardada neste aparelho.</p>
+  <p class="texto-apoio">Aumenta as letras e o contraste de todo o app.</p>
 </header>
 
 <main>
@@ -222,7 +222,8 @@
     </div>
 
     <div class="cartao">
-      <h2>Resumo deste exame</h2>
+      <h2>Seu resultado</h2>
+      <p id="id-resultado" class="texto-apoio"></p>
       <div id="semaforo-resultado"></div>
       <p id="texto-semaforo"></p>
       <div id="placar-resultado" class="linha-placar"></div>
@@ -241,7 +242,8 @@
 
 
     <div class="cartao">
-      <h2>Seu exame, item por item</h2>
+      <h2>Seus exames, por área do corpo</h2>
+      <p class="texto-apoio">As áreas com algo fora da faixa vêm primeiro. Na barra, o trecho verde é a faixa do seu laudo e o ponto é o seu valor.</p>
       <p id="resumo-pessoa-resultado" class="texto-apoio"></p>
       <div id="lista-resultados"></div>
     </div>
@@ -393,7 +395,13 @@
 
 </main>
 
+<div id="aviso-versao" class="aviso-versao escondida" role="status">
+  <p>Há uma versão nova do app. Atualize quando terminar este exame: o que não foi salvo será perdido.</p>
+  <button id="btn-atualizar-versao" class="botao-secundario">Atualizar agora</button>
+</div>
+
 <footer class="rodape">
+  <p>Versão <span id="numero-versao"></span></p>
   <p>Exame na Mão · idealizado por <strong>Raimundo Pereira Moreira Chaves Júnior</strong></p>
   <p>Ferramenta informativa com inteligência artificial. Não é um serviço médico. Em caso de sintomas ou mal-estar, procure atendimento médico.</p>
 </footer>

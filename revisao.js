@@ -7,6 +7,10 @@
   function limite(v) {
     return [v.min !== undefined ? "abaixo de " + fmt(v.min) : "", v.max !== undefined ? "acima de " + fmt(v.max) : ""].filter(Boolean).join(" ou ");
   }
+  var CONDICOES = { "tireoide-lenta": "TSH acima e T4 livre abaixo", "tireoide-comando": "TSH acima e T4 livre na faixa", "tireoide-acelerada": "TSH abaixo e T4 livre acima",
+    "sangue-pequenas": "hemoglobina e VCM abaixo", "sangue-grandes": "hemoglobina abaixo e VCM acima", "sangue-varias": "dois ou mais entre hemoglobina, leucócitos e plaquetas abaixo",
+    "sangue-hemacias": "hemácias abaixo, com hemoglobina e hematócrito na faixa", "ferro": "hemoglobina e ferritina abaixo", "acucar-dois": "glicose e glicada acima", "acucar-dia": "glicose acima e glicada na faixa",
+    "gorduras": "triglicerídeos acima e HDL abaixo", "rins": "creatinina e ureia acima", "figado": "dois ou mais entre TGO, TGP e Gama GT acima" };
   var blocos = [
     { id: "regra-dobro", titulo: "Regra de urgência pelo dobro do limite", linhas: ["Valor acima de 2 vezes o limite máximo do laudo, ou abaixo da metade do mínimo: o app manda procurar atendimento no mesmo dia.",
       "Exemplos: TGP 90 (limite 40), triglicerídeos 310 (limite 150), TSH 9,5 (limite 4,5). Está adequado para cada exame?",
@@ -18,6 +22,7 @@
   BIBLIOTECA.forEach(function (d) {
     blocos.push({ id: "exame-" + d.id, titulo: d.nome + " (" + d.unidade + ")", linhas: ["O que mede: " + d.oQueMede, "Acima: " + d.acima, "Abaixo: " + d.abaixo, "Perguntas: " + d.perguntas.join(" "), "Especialidades: " + d.especialidades.join(", ") + "."] });
   });
+  EM_CONJUNTO.forEach(function (e) { blocos.push({ id: "conjunto-" + e.id, titulo: "Leitura em conjunto: " + e.area, linhas: [e.texto, "Aparece quando: " + CONDICOES[e.id] + "."] }); });
   blocos.push({ id: "urina", titulo: "Exame de urina", linhas: URINA.map(function (u) { return u.nome + ": " + u.texto; }).concat(["Glicose e corpos cetônicos marcados juntos: o app manda procurar atendimento no mesmo dia."]) });
   blocos.push({ id: "glossario", titulo: "Palavras explicadas", linhas: GLOSSARIO.map(function (g) { return g.termo + ": " + g.texto; }) });
 

@@ -706,6 +706,12 @@ function extrairItensDoTexto(texto) {
     return emUrina ? "" : l;
   }).join("\n");
 
+  /* v17: notas, referências de artigos e explicações do laudo não são
+     resultado. Antes, "Arq Bras Cardiol 2017;109:1-76" virava faixa "1 a 76"
+     e "acima de 310 mg/dL em adultos..." virava valor de LDL. */
+  var NOTA = /\b(arq|bras|cardiol|supl|suppl|jama|circulation|lancet|j clin|clin chem|et al|doi|diretriz|diretrizes|consenso|atualizacao da|sociedade brasileira|referencias? bibliograf|bibliografia)\b|hipercolesterolemia|indicativ|sugestiv|podem? (ser|indicar|sugerir|ocorrer)|^\s*(nota|obs|observac|fonte|comentario)/;
+  texto = texto.split(/\n/).map(function (l) { return NOTA.test(normalizar(l)) ? "" : l; }).join("\n");
+
   var linhasRaw = texto.split(/\n/);
   var linhas = linhasRaw.map(limparLinha);
   var linhasNorm = linhas.map(function (l) { return normalizar(l); });
@@ -785,8 +791,15 @@ function extrairItensDoTexto(texto) {
       var fx = faixaDeTexto(linhas[i]);
       if (fx.min !== null || fx.max !== null) { min = fx.min; max = fx.max; consumoFaixa = fx.consumo; break; }
     }
+    /* v17: número com a unidade certa na própria linha do nome vale mais
+       que um número solto nas linhas seguintes */
+    var linhaNome = consumoFaixa ? linhas[idx].replace(consumoFaixa, " ") : linhas[idx];
+    var reN = new RegExp("(" + NUM + ")\\s*(milhões/mm³|mil/mm³|mg/dL|g/dL|U/L|µUI/mL|μUI/mL|mUI/L|ng/mL|pg/mL|ng/dL|mEq/L|mmol/L|mg/L|fL|pg|/μL|/mm³|%)", "g"), mn;
+    while ((mn = reN.exec(linhaNome)) !== null) {
+      if (unidadeCombina(def, mn[2])) { valor = parseNumero(mn[1]); unidadeTxt = mn[2]; break; }
+    }
     /* valor: linhas de resultado para a frente... */
-    for (var j = idx + 1; j <= Math.min(linhas.length - 1, idx + 6); j++) {
+    if (valor === null) for (var j = idx + 1; j <= Math.min(linhas.length - 1, idx + 6); j++) {
       if (ehNomeDeOutroItem(linhasNorm[j], def)) break;
       var rv = valorDeLinhaResultado(linhas[j]);
       if (rv && rv.valor !== null && rv.valor !== min && rv.valor !== max) { valor = rv.valor; unidadeTxt = rv.unidadeTxt; break; }
@@ -881,15 +894,37 @@ function ajustarEscala(it) {
   return { itemId: it.itemId, nome: it.nome, valor: v, unidade: "mil/mm³", min: conv(it.min), max: conv(it.max) };
 }
 
+/* ---------- Coerência do colesterol (v17) ----------
+   As frações fazem parte do total: nenhuma pode ser maior que ele. Se
+   não fecha, há número trocado, e o app pede conferência. */
+function incoerenciasColesterol(itens) {
+  var v = {}, saida = [];
+  itens.forEach(function (it) { if (it.itemId && typeof it.valor === "number" && /^(mg\/dl)?$/.test(normalizar(it.unidade))) v[it.itemId] = it.valor; });
+  var total = v.colesterol_total;
+  if (total === undefined) return saida;
+  ["hdl", "ldl", "nao_hdl"].forEach(function (id) {
+    if (v[id] !== undefined && v[id] > total) saida.push({ id: id, texto: itemPorId(id).nome + " (" + fmt(v[id]) + ") está maior que o colesterol total (" + fmt(total) + "), e isso não é possível. Confira os dois no laudo." });
+  });
+  if (!saida.length && v.hdl !== undefined && v.ldl !== undefined && v.hdl + v.ldl > total * 1.05)
+    saida.push({ id: "ldl", texto: "HDL e LDL somados (" + fmt(Math.round((v.hdl + v.ldl) * 10) / 10) + ") passam do colesterol total (" + fmt(total) + "). Confira os três no laudo." });
+  return saida;
+}
+
 /* ---------- Tela de conferência (obrigatória) ---------- */
+var avisoJaVisto = "";
 function irParaConferencia(itens, origem) {
   estado.itens = itens;
   var deFoto = origem === "foto";
   document.getElementById("conferencia-foto").classList.toggle("escondida", !deFoto);
   document.getElementById("check-foto").checked = false;
   document.getElementById("aviso-urina").classList.toggle("escondida", !(itens.length && temParteDeUrina && (deFoto || origem === "pdf")));
-  if (deFoto) itens.forEach(function (it) {
+  avisoJaVisto = "";
+  if (origem) itens.forEach(function (it) {
     it.suspeito = (it.max !== null && it.max > 0 && it.valor > 5 * it.max) || (it.min !== null && it.min > 0 && it.valor < it.min / 5);
+    if (it.suspeito) it.textoAviso = "Confira a vírgula: este número está muito longe da faixa.";
+  });
+  if (origem) incoerenciasColesterol(itens).forEach(function (x) {
+    itens.forEach(function (it) { if (it.itemId === x.id) { it.suspeito = true; it.textoAviso = x.texto; } });
   });
   var corpo = document.getElementById("corpo-tabela");
   corpo.innerHTML = "";
@@ -912,7 +947,7 @@ function linhaConferencia(it) {
   if (it.suspeito) {
     var av = document.createElement("td");
     av.className = "aviso-virgula";
-    av.textContent = "Confira a vírgula: este número está muito longe da faixa.";
+    av.textContent = it.textoAviso;
     tr.appendChild(av);
   }
   tr.querySelector(".btn-remover").addEventListener("click", function () {
@@ -1337,70 +1372,119 @@ function renderizarGlossario() {
 }
 
 /* ---------- RESUMO PARA O MÉDICO em texto (v2, compartilhável) ---------- */
-function montarResumoMedicoTexto(itens, especialidades, urgencias, atencoes, semComparacao) {
-  var d = dadosPessoa(), imc = calcularIMC();
-  var nivelSem = nivelSemaforo(urgencias, atencoes, semComparacao || []);
-  var L = [];
-  L.push("RESUMO DO EXAME — GERADO PELO PACIENTE");
-  L.push(AVISO_IA);
-  L.push("Material de apoio gerado pelo próprio paciente com ferramenta informativa de inteligência artificial, a partir dos valores conferidos por ele. Não é um laudo nem um diagnóstico.");
-  var dados = [];
-  if (d.idade) dados.push("Idade: " + d.idade + " anos");
-  if (d.altura) dados.push("Altura: " + d.altura + " cm");
-  if (d.peso) dados.push("Peso: " + d.peso + " kg");
-  if (imc !== null) dados.push("IMC (apenas informativo): " + fmt(imc));
-  if (dados.length) L.push("Dados informados: " + dados.join(" · ") + ".");
-  L.push("Semáforo deste exame: " + SEMAFORO[nivelSem].simbolo + " " + SEMAFORO[nivelSem].rotulo + ". " + SEMAFORO[nivelSem].texto);
-  L.push("COMO ESTA LEITURA FOI FEITA: cada valor conferido pela pessoa foi comparado com a faixa de referência impressa no próprio laudo dela — não com uma tabela de fora. Item sem faixa no laudo consta como 'sem faixa para comparar' e não foi avaliado automaticamente. O semáforo segue o pior item do exame. Isto é uma leitura informativa dos números, não um diagnóstico.");
-  L.push("");
-  L.push("ITENS (valor × referência do próprio laudo):");
-  itens.forEach(function (it) {
-    var classe = classificar(it);
-    var faixa = (it.min === null && it.max === null) ? "sem faixa informada"
-      : (it.min === null ? "até " + fmt(it.max) : it.max === null ? "a partir de " + fmt(it.min) : fmt(it.min) + " a " + fmt(it.max));
-    var sit = classe === "dentro" ? "dentro da faixa" : classe === "acima" ? "ACIMA da faixa" : classe === "abaixo" ? "ABAIXO da faixa" : "sem faixa para comparar";
-    L.push("- " + it.nome + ": " + fmt(it.valor) + (it.unidade ? " " + it.unidade : "") + " | referência: " + faixa + " | " + sit);
+/* v17: o texto do WhatsApp usa os MESMOS dados e a mesma ordem do PDF */
+function montarResumoMedicoTexto(itens, especialidades, urgencias) {
+  var m = dadosResumoMedico(itens, urgencias), L = [];
+  function bloco(t, arr) { L.push("", t.toUpperCase()); arr.forEach(function (x) { L.push("- " + x); }); }
+  L.push("RESUMO DE EXAMES LABORATORIAIS", "Preparado pelo paciente para a consulta. Emitido em " + m.emitido + ".", "");
+  m.identificacao.forEach(function (c) { if (c.valor !== "não informado") L.push(c.rotulo + ": " + c.valor); });
+  L.push("", fraseForaDaFaixa(m).toUpperCase());
+  m.fora.forEach(function (l) { L.push("- " + l.nome + ": " + l.resultado + " | " + l.situacao + " (ref. " + l.referencia + ")" + (l.anterior !== "—" ? " | anterior " + l.anterior : "")); });
+  m.grupos.forEach(function (g) {
+    var resto = g.linhas.filter(function (l) { return !l.fora; });
+    if (resto.length) bloco(g.nome, resto.map(function (l) { return l.nome + ": " + l.resultado + (l.referencia !== "—" ? " (ref. " + l.referencia + ")" : "") + (l.situacao === "na faixa" ? "" : " | " + l.situacao) + (l.anterior !== "—" ? " | anterior " + l.anterior : ""); }));
   });
-  var linhaTFGeTxt = textoTFGe(itens);
-  if (linhaTFGeTxt) { L.push(""); L.push(linhaTFGeTxt); }
-  var meds = medicamentos();
-  if (meds.length) {
-    L.push("");
-    L.push("REMÉDIOS QUE A PESSOA INFORMA TOMAR (lista escrita por ela; o app não confere doses nem combinações — confira com o médico ou o farmacêutico):");
-    meds.forEach(function (m) { L.push("- " + m.nome + (m.obs ? " — " + m.obs : "")); });
-  }
-  if (urgencias.length) L.push("Alerta de urgência gerado pelo app: valores muito fora do esperado em " + urgencias.map(function (i) { return i.nome; }).join(", ") + " — orientação exibida: procurar atendimento médico hoje / pronto atendimento.");
-  if (atencoes.length) L.push("Alerta de atenção gerado pelo app: valores fora da faixa em " + atencoes.map(function (i) { return i.nome; }).join(", ") + " — orientação exibida: procurar um médico nos próximos dias.");
-  L.push("Especialidade(s) sugerida(s) pelo app (orientação de caminho, não encaminhamento formal): " + especialidades.join(", ") + ".");
-  var pq = perguntasParaMedico(itens);
-  if (pq.length) {
-    L.push("");
-    L.push("PERGUNTAS SUGERIDAS PARA LEVAR AO MÉDICO (geradas pelo app a partir dos itens fora da faixa):");
-    pq.forEach(function (p) {
-      p.perguntas.forEach(function (q) { L.push("- (" + p.nome + ") " + q); });
-    });
-    PERGUNTAS_GERAIS.forEach(function (q) { L.push("- " + q); });
-  }
-  /* v11: seção própria da nova função — as perguntas montadas do resultado */
-  var pr = perguntasDoResultado(itens, nivelSem);
-  L.push("");
-  L.push("PERGUNTAS QUE QUERO FAZER (montadas pelo app a partir deste resultado):");
-  if (pr.orientacao) L.push("! " + pr.orientacao);
-  pr.porItem.forEach(function (p) {
-    p.perguntas.forEach(function (q) { L.push("- (" + p.nome + ") " + q); });
-  });
-  pr.gerais.forEach(function (q) { L.push("- " + q); });
-  if (anotacoesPaciente) {
-    L.push("");
-    L.push("ANOTAÇÕES DE QUEM FEZ O EXAME (palavras da própria pessoa): " + anotacoesPaciente);
-  }
-  L.push(AVISO_IA);
-  L.push("Resumo gerado com o app Exame na Mão — ferramenta informativa, não é um diagnóstico.");
+  if (m.alerta) L.push("", m.alerta);
+  if (textoUrina(m)) bloco("Urina (marcado pelo paciente)", textoUrina(m));
+  bloco("Medicamentos em uso", m.remedios.length ? m.remedios : ["Não informado."]);
+  if (m.anotacoes) bloco("Relato do paciente", [m.anotacoes]);
+  bloco("Perguntas para a consulta", m.perguntas);
+  if (m.retorno) L.push("", "Retorno já marcado pelo médico: " + m.retorno);
+  L.push("", NOTA_RESUMO_MEDICO, "Exame na Mão, app idealizado por " + CRIADOR + ".");
   return L.join("\n");
 }
 
 /* Último resultado calculado (para ouvir, salvar, comparar e compartilhar) */
 var ultimoResultado = null;
+
+/* ---------- APRESENTAÇÃO CLÍNICA PARA O PACIENTE (v18) ----------
+   Resultados por área do corpo, com o que cada grupo avalia. */
+var AREAS = [
+  { nome: "Sangue e defesa", texto: "Mostra o transporte de oxigênio, as células de defesa e a coagulação.", ids: ["hemoglobina", "hematocrito", "hemacias", "vcm", "hcm", "chcm", "rdw", "leucocitos", "neutrofilos", "linfocitos", "monocitos", "eosinofilos", "basofilos", "plaquetas"] },
+  { nome: "Açúcar no sangue", texto: "Mostra o açúcar no dia da coleta e a média dos últimos meses.", ids: ["glicose", "hba1c"] },
+  { nome: "Colesterol e gorduras", texto: "Mostra as gorduras que circulam no sangue. O médico avalia o conjunto, não um número só.", ids: ["colesterol_total", "ldl", "hdl", "nao_hdl", "triglicerideos"] },
+  { nome: "Rins e ácido úrico", texto: "Mostra como os rins estão filtrando o sangue.", ids: ["creatinina", "ureia", "acido_urico"] },
+  { nome: "Fígado", texto: "Mostra enzimas que sobem quando o fígado, as vias da bile ou os músculos sofrem alguma agressão.", ids: ["tgo", "tgp", "ggt"] },
+  { nome: "Tireoide", texto: "Mostra a glândula que regula o ritmo do corpo: energia, peso e coração.", ids: ["tsh", "t4_livre"] },
+  { nome: "Ferro e vitaminas", texto: "Mostra reservas importantes para o sangue, os ossos e os nervos.", ids: ["ferritina", "vitamina_b12", "vitamina_d"] },
+  { nome: "Minerais e inflamação", texto: "Mostra o equilíbrio de minerais e sinais de inflamação.", ids: ["sodio", "potassio", "pcr"] }
+];
+/* Leituras em conjunto: explicam por que o médico olha certos exames
+   juntos. Não dão nome de doença nem conduta. "quando" recebe a situação
+   de cada exame: "acima", "abaixo", "dentro", "sem-faixa" ou undefined. */
+var EM_CONJUNTO = [
+  { id: "tireoide-lenta", area: "Tireoide", quando: function (c) { return c.tsh === "acima" && c.t4_livre === "abaixo"; },
+    texto: "O TSH está acima e o T4 livre está abaixo da faixa. O T4 é o hormônio que a tireoide produz, e o TSH é o comando que pede mais produção. Quando o hormônio diminui, o comando costuma aumentar. Por isso, o médico lê os dois juntos e avalia se a tireoide está trabalhando menos do que deveria." },
+  { id: "tireoide-comando", area: "Tireoide", quando: function (c) { return c.tsh === "acima" && c.t4_livre === "dentro"; },
+    texto: "O TSH está acima da faixa, mas o hormônio da tireoide (T4 livre) está dentro dela. O médico costuma decidir se é melhor repetir ou acompanhar, conforme os sintomas e a idade." },
+  { id: "tireoide-acelerada", area: "Tireoide", quando: function (c) { return c.tsh === "abaixo" && c.t4_livre === "acima"; },
+    texto: "O TSH está abaixo e o T4 livre está acima da faixa. Quando há hormônio demais, o comando costuma diminuir. O médico lê os dois juntos e avalia se a tireoide está acelerada ou se há efeito de algum remédio." },
+  { id: "sangue-pequenas", area: "Sangue e defesa", quando: function (c) { return c.hemoglobina === "abaixo" && c.vcm === "abaixo"; },
+    texto: "A hemoglobina está abaixo da faixa e as células vermelhas estão menores que o esperado (VCM). Com esse conjunto, o médico costuma verificar o estoque de ferro e procurar a causa." },
+  { id: "sangue-grandes", area: "Sangue e defesa", quando: function (c) { return c.hemoglobina === "abaixo" && c.vcm === "acima"; },
+    texto: "A hemoglobina está abaixo da faixa e as células vermelhas estão maiores que o esperado (VCM). Com esse conjunto, o médico costuma verificar vitamina B12, folato e o uso de remédios." },
+  { id: "sangue-varias", area: "Sangue e defesa", quando: function (c) { return [c.hemoglobina, c.leucocitos, c.plaquetas].filter(function (x) { return x === "abaixo"; }).length >= 2; },
+    texto: "Mais de um tipo de célula do sangue está abaixo da faixa ao mesmo tempo. Esse conjunto merece avaliação médica sem demora, mesmo que cada valor pareça pouco alterado." },
+  { id: "sangue-hemacias", area: "Sangue e defesa", quando: function (c) { return c.hemacias === "abaixo" && c.hemoglobina === "dentro" && c.hematocrito === "dentro"; },
+    texto: "As hemácias estão abaixo da faixa, mas a hemoglobina e o hematócrito, que também avaliam o transporte de oxigênio, estão dentro dela. O médico considera os três juntos." },
+  { id: "ferro", area: "Ferro e vitaminas", quando: function (c) { return c.hemoglobina === "abaixo" && c.ferritina === "abaixo"; },
+    texto: "A ferritina, que mostra o estoque de ferro, e a hemoglobina estão abaixo da faixa. O médico costuma investigar por que o ferro está faltando." },
+  { id: "acucar-dois", area: "Açúcar no sangue", quando: function (c) { return c.glicose === "acima" && c.hba1c === "acima"; },
+    texto: "A glicose do dia e a média dos últimos meses (hemoglobina glicada) estão acima da faixa. Como as duas apontam na mesma direção, vale marcar a consulta e levar este resultado." },
+  { id: "acucar-dia", area: "Açúcar no sangue", quando: function (c) { return c.glicose === "acima" && c.hba1c === "dentro"; },
+    texto: "A glicose do dia está acima da faixa, mas a média dos últimos meses está dentro dela. Jejum incompleto, estresse ou remédios podem interferir. O médico avalia se é preciso repetir." },
+  { id: "gorduras", area: "Colesterol e gorduras", quando: function (c) { return c.triglicerideos === "acima" && c.hdl === "abaixo"; },
+    texto: "Os triglicerídeos estão acima e o HDL está abaixo da faixa. Os dois costumam mudar juntos conforme alimentação, peso, atividade física e açúcar no sangue." },
+  { id: "rins", area: "Rins e ácido úrico", quando: function (c) { return c.creatinina === "acima" && c.ureia === "acima"; },
+    texto: "A creatinina e a ureia estão acima da faixa. As duas são eliminadas pelos rins, por isso o médico avalia a hidratação, os remédios em uso e o funcionamento dos rins." },
+  { id: "figado", area: "Fígado", quando: function (c) { return [c.tgo, c.tgp, c.ggt].filter(function (x) { return x === "acima"; }).length >= 2; },
+    texto: "Mais de um exame ligado ao fígado está acima da faixa. Remédios, álcool, gordura no fígado e alterações na bile são causas que o médico costuma verificar. Conte tudo o que você toma, inclusive chás e suplementos." }
+];
+function leiturasEmConjunto(itens) {
+  var c = {};
+  itens.forEach(function (it) { if (it.itemId && !c[it.itemId]) c[it.itemId] = classificar(it); });
+  return EM_CONJUNTO.filter(function (e) { return e.quando(c); });
+}
+/* Quanto passou do limite: só conta de subtração, em palavras simples */
+function distanciaDaFaixa(it) {
+  var c = classificar(it), lim = c === "acima" ? it.max : c === "abaixo" ? it.min : null;
+  if (lim === null) return "";
+  var dif = Math.abs(it.valor - lim), casas = Math.max(String(it.valor).split(".")[1] ? String(it.valor).split(".")[1].length : 0, String(lim).split(".")[1] ? String(lim).split(".")[1].length : 0);
+  return fmt(Number(dif.toFixed(Math.min(3, casas)))) + (it.unidade ? " " + it.unidade : "") + (c === "acima" ? " acima do limite de " : " abaixo do mínimo de ") + fmt(lim);
+}
+function renderizarAreas(cartoes, itens, lista) {
+  var conj = leiturasEmConjunto(itens), usados = [];
+  var areas = AREAS.map(function (a) {
+    var meus = [];
+    a.ids.forEach(function (id) { cartoes.forEach(function (c) { if (c.it.itemId === id) { meus.push(c); usados.push(c); } }); });
+    return { nome: a.nome, texto: a.texto, cartoes: meus };
+  });
+  areas.push({ nome: "Outros exames", texto: "Itens que o app ainda não explica. Leve o laudo ao médico.", cartoes: cartoes.filter(function (c) { return usados.indexOf(c) === -1; }) });
+  areas = areas.filter(function (a) { return a.cartoes.length; });
+  areas.forEach(function (a, i) { a.i = i; a.pior = Math.min.apply(null, a.cartoes.map(function (c) { return c.ordem; })); });
+  areas.sort(function (x, y) { return x.pior - y.pior || x.i - y.i; });
+  areas.forEach(function (a) {
+    var fora = a.cartoes.filter(function (c) { return c.ordem < 2; }).length, sem = a.cartoes.filter(function (c) { return c.ordem === 2 || classificar(c.it) === "sem-faixa"; }).length;
+    var sec = document.createElement("section");
+    sec.className = "area-clinica";
+    sec.innerHTML = '<div class="area-topo"><h3>' + esc(a.nome) + '</h3><span class="area-selo ' + (fora ? "area-fora" : sem ? "area-sem" : "area-ok") + '">' +
+      (fora ? fora + " de " + a.cartoes.length + (fora === 1 ? " merece atenção" : " merecem atenção") : sem ? "sem comparação completa" : "na faixa do laudo") + "</span></div>" +
+      '<p class="area-texto">' + esc(a.texto) + "</p>" +
+      conj.filter(function (e) { return e.area === a.nome; }).map(function (e) { return '<div class="em-conjunto"><p><strong>Lendo em conjunto</strong></p><p>' + esc(e.texto) + "</p></div>"; }).join("");
+    a.cartoes.sort(function (x, y) { return x.ordem - y.ordem; }).forEach(function (c) {
+      if (c.ordem !== 3) { sec.appendChild(c.el); return; }
+      /* dentro da faixa: uma linha só, que abre com um toque */
+      var d = document.createElement("details");
+      d.className = "linha-ok";
+      d.innerHTML = '<summary><span class="lo-nome">' + esc(c.it.nome) + '</span><span class="lo-valor">' + esc(fmt(c.it.valor) + (c.it.unidade ? " " + c.it.unidade : "")) + '</span><span class="lo-sit">✓ na faixa</span></summary>';
+      d.appendChild(c.el);
+      sec.appendChild(d);
+      var dentro = c.el.querySelector(".detalhe-item");
+      if (dentro) dentro.open = true;
+    });
+    lista.appendChild(sec);
+  });
+}
 
 /* ---------- Régua da faixa (v13) ----------
    Desenho de apoio: mostra onde o valor está em relação à faixa do
@@ -1417,7 +1501,7 @@ function htmlRegua(it) {
   var fora = classificar(it) !== "dentro";
   return '<div class="regua" aria-hidden="true"><span class="regua-faixa" style="left:' + a + "%;width:" + (b - a) + '%"></span>' +
     '<span class="regua-marca' + (fora ? " regua-fora" : "") + '" style="left:' + pos(it.valor) + '%"></span></div>' +
-    '<p class="regua-legenda" aria-hidden="true">Trecho verde: faixa do seu laudo. Ponto: o seu valor.</p>';
+    "";
 }
 function dataBR(iso) {
   var p = String(iso || "").split("-");
@@ -1490,10 +1574,11 @@ function mostrarResultado(itens) {
       : '<span class="selo selo-semfaixa">sem faixa para comparar</span>';
     var etq = nivel === "urgencia" ? '<span class="etiqueta-alerta">merece atenção médica hoje</span>' : "";
 
-    var html = '<h3><span class="nome-item">' + esc(it.nome) + "</span>" + selo + etq + "</h3>" +
+    var html = '<h4><span class="nome-item">' + esc(it.nome) + "</span>" + selo + etq + "</h4>" +
       '<p class="valor-linha"><strong>' + fmt(it.valor) + (it.unidade ? " " + esc(it.unidade) : "") + "</strong></p>" +
+      (distanciaDaFaixa(it) ? '<p class="distancia">' + esc(distanciaDaFaixa(it)) + "</p>" : "") +
       '<p class="texto-apoio">' + esc(faixaTxt) + "</p>" + htmlRegua(it);
-    html += '<details class="detalhe-item"' + (nivel === "urgencia" ? " open" : "") + "><summary>Entender este item</summary>";
+    html += '<details class="detalhe-item"' + (nivel === "urgencia" ? " open" : "") + "><summary>O que é e o que pode significar</summary>";
     if (def) {
       html += "<p>" + esc(def.oQueMede) + "</p>";
       if (classe === "acima") html += "<p>" + esc(def.acima) + "</p>";
@@ -1520,11 +1605,11 @@ function mostrarResultado(itens) {
     btnOuvir.addEventListener("click", function () { falarTexto(textoItemFalado(it)); });
     div.querySelector(".detalhe-item").appendChild(btnOuvir);
     /* v13: o que precisa de atenção vem primeiro na lista */
-    cartoes.push({ ordem: nivel === "urgencia" ? 0 : nivel === "atencao" ? 1 : classe === "sem-faixa" ? 2 : 3, el: div });
+    cartoes.push({ it: it, ordem: nivel === "urgencia" ? 0 : nivel === "atencao" ? 1 : classe === "sem-faixa" ? 2 : 3, el: div });
   });
-  [0, 1, 2, 3].forEach(function (o) {
-    cartoes.forEach(function (c) { if (c.ordem === o) lista.appendChild(c.el); });
-  });
+  renderizarAreas(cartoes, itens, lista);
+  var idResumo = [valorCampo("campo-nome-paciente"), dadosPessoa().idade ? dadosPessoa().idade + " anos" : "", itens.length + (itens.length === 1 ? " exame conferido" : " exames conferidos")].filter(Boolean);
+  document.getElementById("id-resultado").textContent = idResumo.join(" · ");
   var nDentro = itens.filter(function (it) { return classificar(it) === "dentro"; }).length;
   var nFora = itens.filter(function (it) { var c = classificar(it); return c === "acima" || c === "abaixo"; }).length;
   document.getElementById("placar-resultado").innerHTML =
@@ -1609,6 +1694,7 @@ function falarTexto(texto) {
 function textoResumoFalado() {
   if (!ultimoResultado) return "";
   var partes = ["Resumo deste exame. " + SEMAFORO[ultimoResultado.nivelSem].texto, AVISO_IA];
+  leiturasEmConjunto(ultimoResultado.itens).forEach(function (e) { partes.push("Lendo em conjunto: " + e.texto); });
   ultimoResultado.itens.forEach(function (it) { partes.push(textoItemFalado(it)); });
   partes.push("Especialidade sugerida: " + ultimoResultado.especialidades.join(", ") + ". Esta sugestão é apenas uma orientação de caminho, não é um encaminhamento médico formal.");
   var pq = perguntasParaMedico(ultimoResultado.itens);
@@ -1637,6 +1723,7 @@ function atualizarBotoesExameSalvo() {
   }
 }
 
+var VERSAO_APP = "18";
 var CRIADOR = "Raimundo Pereira Moreira Chaves Júnior";
 /* ---------- RESUMO PARA O MÉDICO (v14, 2027-01-02) ----------
    Um só conjunto de dados alimenta a tela, a impressão e o PDF.
@@ -2112,7 +2199,22 @@ function compartilharPDFResumo() {
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator &&
     typeof location !== "undefined" && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () { /* segue sem PWA */ });
+    /* v17: versão nova instalada com o app aberto — na tela de início,
+       recarrega sozinho; no meio de um exame, só avisa, para não perder nada */
+    var jaTinha = !!navigator.serviceWorker.controller, feito = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!jaTinha || feito) return;
+      feito = true;
+      var inicio = document.getElementById("tela-inicio");
+      if (inicio && !inicio.classList.contains("escondida")) { window.location.reload(); return; }
+      var faixa = document.getElementById("aviso-versao");
+      if (faixa) faixa.classList.remove("escondida");
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) reg.update().catch(function () {});
+      });
+    }).catch(function () { /* segue sem PWA */ });
   });
 }
 
@@ -2174,6 +2276,17 @@ function corrigirTextoFoto(t) {
     .replace(/\bm[go0q]\/d[lI1]\b/gi, "mg/dL").replace(/\bmE[gq9]\/[lI1]\b/gi, "mEq/L")
     .replace(/(^|[\s\d])[pµμu][uUIl1|]{1,4}\/m{0,2}L\b/gi, "$1 µUI/mL");
 }
+/* v17: depois da primeira foto, garante o leitor guardado para uso sem
+   internet, mesmo se a foto veio antes de o modo offline ficar pronto */
+function guardarLeitor() {
+  if (!window.caches) return;
+  caches.open("exame-na-mao-leitor-1").then(function (c) {
+    ["ocr-tesseract.min.js", "ocr-worker.min.js", temSIMD() ? "ocr-core-simd.wasm.js" : "ocr-core.wasm.js", "por.traineddata.gz"].forEach(function (a) {
+      var u = new URL("vendor/" + a, document.baseURI).href;
+      c.match(u).then(function (tem) { if (!tem) return c.add(u); }).catch(function () {});
+    });
+  }).catch(function () {});
+}
 function lerFoto(url, aoProgresso) {
   function aqui(arquivo) { return new URL("vendor/" + arquivo, document.baseURI).href; }
   encerrarLeitorFoto();
@@ -2190,7 +2303,7 @@ function lerFoto(url, aoProgresso) {
     return w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
   }).then(function () { return prepararFoto(url); }).then(function (c) { return meu.recognize(c); })
     .then(function (res) { return corrigirTextoFoto(res.data.text); });
-  return promessaComTempo(trabalho, 150000, "tempo-esgotado").then(function (t) { encerrarLeitorFoto(); return t; }, function (e) { encerrarLeitorFoto(); throw e; });
+  return promessaComTempo(trabalho, 150000, "tempo-esgotado").then(function (t) { encerrarLeitorFoto(); guardarLeitor(); return t; }, function (e) { encerrarLeitorFoto(); throw e; });
 }
 
 /* ---------- EXAME DE URINA (v16) ----------
@@ -2519,6 +2632,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (caixaErro.scrollIntoView) setTimeout(function () { caixaErro.scrollIntoView({ block: "center" }); }, 50);
       return;
     }
+    /* v17: avisa uma vez; se a pessoa conferiu e o laudo é assim mesmo, segue */
+    var avisoCol = incoerenciasColesterol(r.itens).map(function (x) { return x.texto; }).join(" ");
+    if (avisoCol && avisoCol !== avisoJaVisto) {
+      avisoJaVisto = avisoCol;
+      caixaErro.textContent = avisoCol + " Corrija o número. Se o laudo estiver mesmo assim, toque de novo no botão para continuar.";
+      caixaErro.classList.remove("escondida");
+      return;
+    }
     caixaErro.classList.add("escondida");
     estado.itens = r.itens;
     mostrarResultado(r.itens);
@@ -2685,6 +2806,8 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) {}
     usarPerfil("");
   });
+  document.getElementById("numero-versao").textContent = VERSAO_APP;
+  document.getElementById("btn-atualizar-versao").addEventListener("click", function () { window.location.reload(); });
   renderizarPerfis();
   renderizarUrina();
   document.getElementById("lista-urina").addEventListener("change", function (ev) {

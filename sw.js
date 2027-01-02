@@ -11,7 +11,11 @@
    NENHUM dado de exame passa por aqui: o service worker só guarda
    arquivos do programa, nunca conteúdo do usuário.
    ===================================================================== */
-var CACHE = "exame-na-mao-v10";
+var CACHE = "exame-na-mao-v18";
+/* O leitor de fotos (cerca de 6 MB) fica à parte: não é baixado de novo a cada versão */
+var CACHE_LEITOR = "exame-na-mao-leitor-1";
+/* "reload" ignora a cópia do navegador: a versão nova nunca se mistura com a antiga */
+function novo(arq) { return new Request(arq, { cache: "reload" }); }
 var ARQUIVOS_APP = [
   "./",
   "./index.html",
@@ -35,10 +39,10 @@ var ARQUIVOS_OPCIONAIS = [
 self.addEventListener("install", function (ev) {
   ev.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ARQUIVOS_APP).then(function () {
+      return c.addAll(ARQUIVOS_APP.map(novo)).then(function () {
         /* sem "return" de propósito: a instalação não espera as imagens */
         ARQUIVOS_OPCIONAIS.forEach(function (arq) {
-          c.add(arq).catch(function () { /* imagem ausente: segue sem ela */ });
+          c.add(novo(arq)).catch(function () { /* imagem ausente: segue sem ela */ });
         });
       });
     })
@@ -50,7 +54,7 @@ self.addEventListener("activate", function (ev) {
   ev.waitUntil(
     caches.keys().then(function (nomes) {
       return Promise.all(nomes.map(function (n) {
-        if (n !== CACHE) return caches.delete(n);
+        if (n !== CACHE && n !== CACHE_LEITOR) return caches.delete(n);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -62,22 +66,15 @@ self.addEventListener("fetch", function (ev) {
   ev.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (emCache) {
       if (emCache) {
-        /* cache primeiro; tenta atualizar em segundo plano quando for
-           arquivo do próprio app (para pegar versões novas) */
-        if (new URL(req.url).origin === self.location.origin) {
-          fetch(req).then(function (resp) {
-            if (resp && resp.ok) {
-              var copia = resp.clone();
-              caches.open(CACHE).then(function (c) { c.put(req, copia); });
-            }
-          }).catch(function () { /* offline: o cache já respondeu */ });
-        }
+        /* v17: sem atualizar arquivo por arquivo em segundo plano; a troca
+           de versão acontece inteira, quando este arquivo (sw.js) muda */
         return emCache;
       }
       return fetch(req).then(function (resp) {
         if (resp && (resp.ok || resp.type === "opaque")) {
           var copia = resp.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copia); });
+          var leitor = /\/vendor\/(ocr-|por\.)/.test(req.url);
+          caches.open(leitor ? CACHE_LEITOR : CACHE).then(function (c) { c.put(req, copia); });
         }
         return resp;
       }).catch(function (erro) {
