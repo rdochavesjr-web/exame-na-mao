@@ -1,0 +1,37 @@
+name: Atualizar o app pelo zip
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Colocar os arquivos do zip no lugar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          shopt -s nullglob
+          zips=(Exame_v*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "Nenhum zip para aplicar"; exit 0; fi
+          tmp=$(mktemp -d)
+          for z in "${zips[@]}"; do unzip -qo "$z" -d "$tmp"; done
+          dir=$(dirname "$(find "$tmp" -name index.html -not -path '*__MACOSX*' | sort -V | tail -1)")
+          for f in app.js index.html style.css sw.js; do test -s "$dir/$f"; done
+          node --check "$dir/app.js"
+          node --check "$dir/sw.js"
+          rm -rf "$dir/.github" "$dir/.git"
+          cp -R "$dir"/. .
+          rm -f -- "${zips[@]}" "style 2.css" "sw 2.js" "app 2.js" "index 2.html"
+          git config user.name "Atualizador do app"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Atualiza o app pelo zip ${zips[*]}"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "O site atualiza sozinho"
