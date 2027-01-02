@@ -308,17 +308,70 @@ function itensDemo() {
   ];
 }
 
-/* ---------- Extração de texto do PDF (PDF.js via CDN) ---------- */
-function extrairTextoPDF(arquivo) {
-  return arquivo.arrayBuffer().then(function (buf) {
+/* ---------- Extração de texto do PDF (v10, 2027-01-01) ----------
+   A biblioteca PDF.js é LOCAL (pasta vendor/, desde a v8).
+   Lições que viraram código nesta versão:
+   - NENHUMA falha é silenciosa: quem chama (processarArquivoPDF) trata
+     erro, tempo esgotado e PDF sem texto, sempre com mensagem em
+     linguagem simples e saídas (tentar de novo, foto, digitar).
+   - O worker do PDF.js pode não carregar ou TRAVAR em navegadores
+     embutidos de aplicativo (Instagram/Facebook — WKWebView do iOS).
+     Por isso cada tentativa tem tempo limite próprio: se a leitura
+     COM worker falhar ou passar de 30s sem terminar, o app tenta de
+     novo SEM worker (leitura na thread principal — mais lenta, mas é
+     o caminho que funciona nesses navegadores).
+   - Progresso por página: quem chama recebe aoProgresso(pagina, total)
+     e mostra o andamento. Entre uma página e outra, o app cede a vez
+     para a tela respirar (setTimeout 0) e libera a página já lida
+     (page.cleanup), para laudos de muitas páginas não estourarem a
+     memória de aparelhos modestos. */
+var LIMITE_PAGINAS_PDF = 60;
+var TEMPO_COM_WORKER_MS = 30000;
+var TEMPO_SEM_WORKER_MS = 60000;
+
+function promessaComTempo(promessa, ms, codigoErro) {
+  return Promise.race([
+    promessa,
+    new Promise(function (resolve, reject) {
+      setTimeout(function () { reject(new Error(codigoErro)); }, ms);
+    })
+  ]);
+}
+
+function lerBytesDoArquivo(arquivo) {
+  if (arquivo && typeof arquivo.arrayBuffer === "function") return arquivo.arrayBuffer();
+  /* Navegadores antigos sem File.arrayBuffer: mesmo resultado via FileReader */
+  return new Promise(function (resolve, reject) {
+    var fr = new FileReader();
+    fr.onload = function () { resolve(fr.result); };
+    fr.onerror = function () { reject(new Error("falha-ao-abrir-arquivo")); };
+    fr.readAsArrayBuffer(arquivo);
+  });
+}
+
+function extrairTextoPDF(arquivo, aoProgresso) {
+  return promessaComTempo(tentarExtrairPDF(arquivo, false, aoProgresso), TEMPO_COM_WORKER_MS, "tempo-esgotado")
+    .catch(function () {
+      return promessaComTempo(tentarExtrairPDF(arquivo, true, aoProgresso), TEMPO_SEM_WORKER_MS, "tempo-esgotado");
+    });
+}
+
+function tentarExtrairPDF(arquivo, semWorker, aoProgresso) {
+  return lerBytesDoArquivo(arquivo).then(function (buf) {
     if (typeof pdfjsLib === "undefined") throw new Error("sem-pdfjs");
-    pdfjsLib.GlobalWorkerOptions.workerSrc = window.__PDF_WORKER_URL__ || "vendor/pdf.worker.min.js";
-    return pdfjsLib.getDocument({ data: buf }).promise.then(function (pdf) {
-      var paginas = [];
-      var totalPag = Math.min(pdf.numPages, 60);
-      for (var p = 1; p <= totalPag; p++) paginas.push(p);
-      return paginas.reduce(function (cadeia, num) {
-        return cadeia.then(function (textoAcum) {
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = window.__PDF_WORKER_URL__ || "vendor/pdf.worker.min.js";
+    } catch (e) { /* se nem configurar o worker der, a tentativa sem worker cobre */ }
+    var opcoes = { data: buf };
+    if (semWorker) opcoes.disableWorker = true;
+    var tarefa = pdfjsLib.getDocument(opcoes);
+    return tarefa.promise.then(function (pdf) {
+      var totalPag = Math.min(pdf.numPages, LIMITE_PAGINAS_PDF);
+      if (aoProgresso) aoProgresso(0, totalPag);
+      var texto = "";
+      var cadeia = Promise.resolve();
+      function encadear(num) {
+        cadeia = cadeia.then(function () {
           return pdf.getPage(num).then(function (page) {
             return page.getTextContent().then(function (tc) {
               var linhas = {}, ordem = [];
@@ -328,14 +381,69 @@ function extrairTextoPDF(arquivo) {
                 linhas[y].push(it.str);
               });
               ordem.sort(function (a, b) { return b - a; });
-              var textoPagina = ordem.map(function (y) { return linhas[y].join(" "); }).join("\n");
-              return textoAcum + "\n" + textoPagina;
+              texto += "\n" + ordem.map(function (y) { return linhas[y].join(" "); }).join("\n");
+              try { page.cleanup(); } catch (e) {}
+              if (aoProgresso) aoProgresso(num, totalPag);
+              /* cede a vez para a interface mostrar o progresso */
+              return new Promise(function (r) { setTimeout(r, 0); });
             });
           });
         });
-      }, Promise.resolve(""));
+      }
+      for (var p = 1; p <= totalPag; p++) encadear(p);
+      return cadeia.then(function () {
+        try { if (tarefa.destroy) tarefa.destroy(); } catch (e) {}
+        return texto;
+      });
     });
   });
+}
+
+/* ---------- Leitura do PDF: progresso visível e erro com saída (v10) ---------- */
+function mostrarProgressoLeitura(pagina, total) {
+  var caixa = document.getElementById("progresso-leitura");
+  if (!caixa) return;
+  var texto = document.getElementById("progresso-texto");
+  var barra = document.getElementById("progresso-barra");
+  caixa.classList.remove("escondida");
+  if (total > 0) {
+    texto.textContent = pagina > 0
+      ? "Lendo seu exame… página " + pagina + " de " + total + "."
+      : "Abrindo seu exame… ele tem " + total + (total === 1 ? " página." : " páginas.");
+    barra.max = total;
+    barra.value = pagina;
+  } else {
+    texto.textContent = "Abrindo seu exame…";
+    barra.removeAttribute("value");
+  }
+}
+function esconderProgressoLeitura() {
+  var caixa = document.getElementById("progresso-leitura");
+  if (caixa) caixa.classList.add("escondida");
+}
+function mostrarErroLeitura(mensagem) {
+  esconderProgressoLeitura();
+  var caixa = document.getElementById("erro-leitura");
+  if (!caixa) return;
+  document.getElementById("erro-leitura-texto").textContent = mensagem;
+  caixa.classList.remove("escondida");
+  if (caixa.scrollIntoView) setTimeout(function () { caixa.scrollIntoView({ block: "center" }); }, 50);
+}
+function esconderErroLeitura() {
+  var caixa = document.getElementById("erro-leitura");
+  if (caixa) caixa.classList.add("escondida");
+}
+
+/* Navegador embutido de aplicativo (Instagram, Facebook, Messenger e
+   WKWebView genérico do iOS): serve SÓ para mostrar uma dica no
+   início. O app foi feito para funcionar também nesses navegadores
+   (a leitura sem worker é o caminho deles) — a dica nunca bloqueia. */
+function navegadorEmbutidoDeApp() {
+  var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  if (/Instagram|FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) return true;
+  var ios = /iPhone|iPad|iPod/i.test(ua);
+  if (ios && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)) return true;
+  return false;
 }
 
 /* Heurística de extração (melhorada em 2026-12-30, após o teste com 3
@@ -1187,23 +1295,67 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var status = document.getElementById("status-leitura");
 
+  /* Leitura do PDF (v10): progresso visível por página, tempo limite e
+     NENHUMA falha silenciosa — qualquer problema cai na caixa de erro
+     com mensagem simples e três saídas (tentar de novo, fotografar o
+     laudo, digitar os valores). */
   document.getElementById("input-pdf").addEventListener("change", function (ev) {
-    var arq = ev.target.files[0];
+    var arq = ev.target.files && ev.target.files[0];
+    ev.target.value = ""; /* permite escolher o mesmo arquivo de novo após um erro */
     if (!arq) return;
-    status.textContent = "Lendo seu exame… confira os valores na próxima tela.";
-    extrairTextoPDF(arq).then(function (texto) {
-      var itens = extrairItensDoTexto(texto);
+    esconderErroLeitura();
+    status.textContent = "";
+    var tentativa = { encerrada: false };
+    mostrarProgressoLeitura(0, 0);
+    var leitura;
+    try {
+      leitura = extrairTextoPDF(arq, function (pagina, total) {
+        if (!tentativa.encerrada) mostrarProgressoLeitura(pagina, total);
+      });
+    } catch (e) {
+      leitura = Promise.reject(e);
+    }
+    leitura.then(function (texto) {
+      tentativa.encerrada = true;
+      esconderProgressoLeitura();
+      var itens;
+      try { itens = extrairItensDoTexto(texto); } catch (e) { itens = []; }
       if (itens.length === 0) {
-        status.textContent = "Não consegui identificar os itens neste PDF. Você pode preencher os valores manualmente na tela de conferência.";
-        irParaConferencia([]);
+        mostrarErroLeitura("Eu li o arquivo, mas não encontrei valores de exame escritos nele. Isso costuma acontecer quando o PDF é uma foto escaneada do laudo em papel (sem texto dentro do arquivo) ou quando o laboratório usa um formato que este piloto ainda não sabe ler. Você não fica sem saída: fotografe o laudo, ou digite os valores — nos dois caminhos, você confere tudo na próxima tela antes de qualquer explicação.");
       } else {
-        status.textContent = "";
         irParaConferencia(itens);
       }
-    }).catch(function () {
-      status.textContent = "Não foi possível ler este PDF (ele pode ser uma imagem escaneada ou a biblioteca de leitura não carregou). Você pode preencher os valores manualmente na tela de conferência.";
-      irParaConferencia([]);
+    }).catch(function (erro) {
+      tentativa.encerrada = true;
+      var msg = (erro && erro.message === "tempo-esgotado")
+        ? "A leitura demorou demais e eu a interrompi, para o aplicativo não ficar travado. Isso pode acontecer com exames de muitas páginas em aparelhos mais simples. Tente de novo; se acontecer outra vez, fotografe o laudo ou digite os valores — você confere tudo na próxima tela."
+        : "Não consegui ler este PDF. Ele pode estar danificado, protegido por senha ou ser uma foto escaneada do laudo. Nada foi perdido: tente de novo, fotografe o laudo em papel ou digite os valores — você confere tudo na próxima tela antes de qualquer explicação.";
+      mostrarErroLeitura(msg);
     });
+  });
+
+  /* Saídas da caixa de erro de leitura (v10) */
+  document.getElementById("btn-erro-tentar").addEventListener("click", function () {
+    esconderErroLeitura();
+    document.getElementById("input-pdf").click();
+  });
+  document.getElementById("btn-erro-foto").addEventListener("click", function () {
+    esconderErroLeitura();
+    document.getElementById("input-foto").click();
+  });
+  document.getElementById("btn-erro-digitar").addEventListener("click", function () {
+    esconderErroLeitura();
+    irParaConferencia([]);
+  });
+
+  /* Dica secundária para quem abriu por navegador embutido de app
+     (Instagram/Facebook): aparece no início, não bloqueia nada. */
+  if (navegadorEmbutidoDeApp()) {
+    var avisoNav = document.getElementById("aviso-navegador-interno");
+    if (avisoNav) avisoNav.classList.remove("escondida");
+  }
+  document.getElementById("btn-fechar-aviso-navegador").addEventListener("click", function () {
+    document.getElementById("aviso-navegador-interno").classList.add("escondida");
   });
 
   document.getElementById("input-foto").addEventListener("change", function (ev) {

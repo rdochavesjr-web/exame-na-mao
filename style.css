@@ -383,3 +383,22 @@ a.botao-principal { text-align: center; text-decoration: none; box-sizing: borde
 .botao-link { min-height: 48px; padding: 10px 6px; }
 .selo-semaforo { white-space: normal; text-align: center; }
 .rodape { color: #40536b; }
+
+/* v10 (2027-01-01): leitura do PDF — progresso visível, erro com saídas
+   e dica de navegador embutido. Nenhuma falha pode ser silenciosa. */
+.progresso-leitura { text-align: center; margin-top: 18px; }
+.girador {
+  width: 46px; height: 46px; margin: 8px auto;
+  border-radius: 50%;
+  border: 5px solid #bcd8c8; border-top-color: #14532d;
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+.progresso-texto { font-weight: 600; color: #14532d; margin: 6px 0; }
+.progresso-barra { width: 100%; height: 18px; }
+.erro-leitura {
+  background: #fdf3f3; border: 2px solid #b91c1c;
+  border-radius: 12px; padding: 16px; margin-top: 18px;
+}
+.erro-leitura p { margin-top: 0; }
+.aviso-navegador { background: #eff6ff; border: 2px solid #2563eb; }

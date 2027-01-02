@@ -29,6 +29,12 @@
 
   <!-- ============ TELA 1: INÍCIO / CONSENTIMENTO ============ -->
   <section id="tela-inicio" class="tela">
+    <div id="aviso-navegador-interno" class="cartao aviso-navegador escondida">
+      <h2>Você abriu pelo Instagram ou Facebook</h2>
+      <p>Este aplicativo foi feito para funcionar também aqui, no navegador de dentro do aplicativo. Mas, em alguns aparelhos, esse navegador é mais limitado e pode travar na hora de ler o PDF do exame. Se isso acontecer com você, abra esta mesma página no navegador do aparelho: toque nos três pontinhos (ou no ícone de bússola) e escolha <strong>"Abrir no navegador"</strong> (Safari). É só uma dica — pode seguir por aqui mesmo.</p>
+      <button id="btn-fechar-aviso-navegador" class="botao-secundario">Entendi</button>
+    </div>
+
     <div class="cartao aviso-ia">
       <h2>Antes de começar, leia com calma</h2>
       <p><strong>Este conteúdo foi gerado por inteligência artificial, é apenas informativo e não é um diagnóstico. Procure um médico para interpretar seu exame.</strong></p>
@@ -111,8 +117,22 @@
 
       <button id="btn-demo" class="botao-secundario">Usar um exame de demonstração (fictício)</button>
       <p id="status-leitura" class="texto-apoio" role="status"></p>
-    </div>
 
+      <div id="progresso-leitura" class="progresso-leitura escondida" role="status" aria-live="polite">
+        <div class="girador" aria-hidden="true"></div>
+        <p id="progresso-texto" class="progresso-texto">Lendo seu exame…</p>
+        <progress id="progresso-barra" class="progresso-barra" max="100" value="0"></progress>
+        <p class="texto-apoio">Pode demorar um pouco em exames com muitas páginas. Não feche esta tela.</p>
+      </div>
+
+      <div id="erro-leitura" class="erro-leitura escondida" role="alert">
+        <p id="erro-leitura-texto"></p>
+        <button id="btn-erro-tentar" class="botao-principal">Tentar de novo</button>
+        <button id="btn-erro-foto" class="botao-secundario">📷 Fotografar o laudo em papel</button>
+        <button id="btn-erro-digitar" class="botao-secundario">✍️ Digitar os valores eu mesmo</button>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ TELA 3: CONFERÊNCIA OBRIGATÓRIA ============ -->
   <section id="tela-conferencia" class="tela escondida">
