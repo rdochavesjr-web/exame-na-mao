@@ -301,6 +301,9 @@ a.botao-principal { text-align: center; text-decoration: none; box-sizing: borde
 .perguntas-item { background: #f4f8f5; border: 1px solid #cfe3d4; border-radius: 10px; padding: 8px 14px; margin-top: 10px; }
 .perguntas-item ul { margin: 6px 0 8px; padding-left: 20px; }
 .perguntas-item li { margin: 4px 0; }
+/* v11 (2027-01-01): seção de perguntas logo abaixo do farol */
+#cartao-perguntas-medico .alerta { margin: 10px 0; }
+#cartao-perguntas-medico h2 { margin-top: 0; }
 #campo-anotacoes { width: 100%; box-sizing: border-box; font-size: 1em; padding: 10px; border-radius: 10px; border: 1px solid #c3d2d8; }
 .historico-item { border-top: 1px solid #e2e8f0; padding: 8px 0; }
 #resumo-impressao ul { margin: 6px 0; }

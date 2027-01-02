@@ -11,7 +11,7 @@
    NENHUM dado de exame passa por aqui: o service worker só guarda
    arquivos do programa, nunca conteúdo do usuário.
    ===================================================================== */
-var CACHE = "exame-na-mao-v4";
+var CACHE = "exame-na-mao-v5";
 var ARQUIVOS_APP = [
   "./",
   "./index.html",

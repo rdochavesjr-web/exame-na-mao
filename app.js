@@ -958,6 +958,77 @@ function perguntasParaMedico(itens) {
   return saida;
 }
 
+/* ---------- PERGUNTAS PARA FAZER AO MÉDICO — seção do resultado (v11, 2027-01-01) ----------
+   Pedido do Raimundo: logo abaixo do farol, uma seção com perguntas
+   prontas para a pessoa levar à consulta, montadas DO RESULTADO DELA.
+   Regra §6.4 mantida: são PERGUNTAS ao médico — o app não embute
+   diagnóstico, não nomeia doença como conclusão e não sugere remédio,
+   dose ou tratamento. As perguntas por item são modelos fixos seguros
+   (o que pode explicar / repetir em quanto tempo); as gerais mudam com
+   o nível do farol. No farol de urgência, a primeira linha NÃO é
+   pergunta: é a orientação de procurar atendimento agora, sem suavizar.
+   Estes textos aguardam revisão do profissional de saúde, como os
+   demais textos clínicos (REVISAO_MEDICA.md, §6.1). */
+var PERGUNTAS_GERAIS_NIVEL = {
+  urgencia: [
+    "Com que rapidez devo ser atendido por causa deste resultado?",
+    "Devo mostrar o laudo completo, e não só este resumo, no atendimento?",
+    "Algum destes valores precisa ser repetido ou confirmado já no atendimento?"
+  ],
+  atencao: [
+    "Olhando todos os meus exames juntos, o que merece mais atenção?",
+    "Preciso repetir algum destes exames? Em quanto tempo?",
+    "Há algum exame complementar que ajude a entender estes resultados?",
+    "Em quanto tempo devo voltar para mostrar como os valores evoluíram?"
+  ],
+  dentro: [
+    "Quando devo repetir estes exames de rotina?",
+    "Há algum valor que valha a pena acompanhar nos próximos exames?",
+    "Algum hábito da minha rotina pode ajudar a manter estes resultados assim?"
+  ],
+  semcomparacao: [
+    "Alguns itens do meu laudo vieram sem faixa de referência: o senhor pode olhar esses itens no laudo completo?",
+    "Preciso repetir algum destes exames? Em quanto tempo?",
+    "Há algum exame complementar que ajude a completar a leitura deste exame?"
+  ]
+};
+var ORIENTACAO_URGENCIA_PERGUNTAS = "Antes das perguntas: procure atendimento médico agora, hoje mesmo, e leve este exame e este resumo. Não espere a próxima consulta de rotina.";
+function perguntasDoResultado(itens, nivel) {
+  var porItem = [];
+  itens.forEach(function (it) {
+    var classe = classificar(it);
+    if (classe !== "acima" && classe !== "abaixo") return;
+    porItem.push({ nome: it.nome, perguntas: [
+      "O que pode explicar o valor de " + it.nome + " " + classe + " da faixa neste exame?",
+      "Preciso repetir o exame de " + it.nome + "? Em quanto tempo?"
+    ] });
+  });
+  return {
+    orientacao: nivel === "urgencia" ? ORIENTACAO_URGENCIA_PERGUNTAS : null,
+    porItem: porItem,
+    gerais: (PERGUNTAS_GERAIS_NIVEL[nivel] || PERGUNTAS_GERAIS_NIVEL.semcomparacao).slice()
+  };
+}
+function htmlPerguntasDoResultado(itens, nivel) {
+  var pr = perguntasDoResultado(itens, nivel);
+  var h = '<div class="cartao" id="cartao-perguntas-medico">';
+  h += "<h2>❓ Perguntas para fazer ao médico</h2>";
+  h += '<p class="texto-apoio">Perguntas prontas, montadas a partir deste resultado, para você levar à consulta. Quem responde é o médico: o app só ajuda você a chegar perguntando. Elas também vão no resumo para o médico, na parte "Perguntas que quero fazer".</p>';
+  if (pr.orientacao) h += '<div class="alerta alerta-urgencia"><p><strong>' + esc(pr.orientacao) + "</strong></p></div>";
+  pr.porItem.forEach(function (p) {
+    h += '<div class="perguntas-item"><p><strong>Sobre ' + esc(p.nome) + ":</strong></p><ul>" +
+      p.perguntas.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div>";
+  });
+  h += '<div class="perguntas-item"><p><strong>Sobre o exame como um todo:</strong></p><ul>' +
+    pr.gerais.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div>";
+  h += "</div>";
+  return h;
+}
+function renderizarPerguntasMedico(itens, nivel) {
+  var area = document.getElementById("perguntas-medico");
+  if (area) area.innerHTML = htmlPerguntasDoResultado(itens, nivel);
+}
+
 /* ---------- ANOTAÇÕES DE QUEM FEZ O EXAME (v6) ----------
    Campo livre (remédios que toma, sintomas, dúvidas) que entra no
    resumo compartilhado e no impresso, com as palavras da própria pessoa.
@@ -1038,6 +1109,15 @@ function montarResumoMedicoTexto(itens, especialidades, urgencias, atencoes, sem
     });
     PERGUNTAS_GERAIS.forEach(function (q) { L.push("- " + q); });
   }
+  /* v11: seção própria da nova função — as perguntas montadas do resultado */
+  var pr = perguntasDoResultado(itens, nivelSem);
+  L.push("");
+  L.push("PERGUNTAS QUE QUERO FAZER (montadas pelo app a partir deste resultado):");
+  if (pr.orientacao) L.push("! " + pr.orientacao);
+  pr.porItem.forEach(function (p) {
+    p.perguntas.forEach(function (q) { L.push("- (" + p.nome + ") " + q); });
+  });
+  pr.gerais.forEach(function (q) { L.push("- " + q); });
   if (anotacoesPaciente) {
     L.push("");
     L.push("ANOTAÇÕES DE QUEM FEZ O EXAME (palavras da própria pessoa): " + anotacoesPaciente);
@@ -1126,6 +1206,9 @@ function mostrarResultado(itens) {
   var nivelSem = nivelSemaforo(urgencias, atencoes, semComparacao);
   document.getElementById("semaforo-resultado").innerHTML = htmlSemaforo(nivelSem);
   document.getElementById("texto-semaforo").textContent = SEMAFORO[nivelSem].texto;
+
+  /* v11: seção "Perguntas para fazer ao médico", logo abaixo do farol */
+  renderizarPerguntasMedico(itens, nivelSem);
 
   /* Especialidades: clínico geral sempre como primeiro passo seguro */
   var esp = document.getElementById("texto-especialidade");
@@ -1261,6 +1344,16 @@ function montarResumoImpressao(itens, especialidades, urgencias, atencoes, semCo
           PERGUNTAS_GERAIS.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>";
       }
       if (anotacoesPaciente) h += "<p><strong>Anotações de quem fez o exame:</strong> " + esc(anotacoesPaciente) + "</p>";
+      return h;
+    })() +
+    (function () {
+      /* v11: as perguntas montadas do resultado entram também no impresso */
+      var pr = perguntasDoResultado(itens, nivelSemImp);
+      var h = "<p><strong>Perguntas que quero fazer</strong> (montadas pelo app a partir deste resultado):</p>";
+      if (pr.orientacao) h += '<p class="alerta-doc"><strong>' + esc(pr.orientacao) + "</strong></p>";
+      h += "<ul>" +
+        pr.porItem.map(function (p) { return p.perguntas.map(function (q) { return "<li>(" + esc(p.nome) + ") " + esc(q) + "</li>"; }).join(""); }).join("") +
+        pr.gerais.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul>";
       return h;
     })() +
     "<p><strong>Especialidade(s) sugerida(s) pelo app (orientação de caminho, não encaminhamento formal):</strong> " + esc(especialidades.join(", ")) + ".</p>" +
