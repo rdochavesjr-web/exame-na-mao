@@ -38,7 +38,7 @@
 
     <div class="cartao">
       <h2>Sua privacidade</h2>
-      <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa está dentro dele — nem a biblioteca de leitura de PDF vem de fora, e o app funciona sem internet. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar</strong>, e aí vai apenas o resumo, para quem você escolher.</p>
+      <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa já está dentro dele: nem a biblioteca de leitura de PDF vem de fora, e ele funciona sem internet. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar.</strong> E, nesse caso, vai apenas o resumo — para quem você escolher.</p>
       <p>Algumas coisas podem ficar guardadas <strong>neste aparelho</strong>, e só se você quiser: a sua escolha de letras grandes (para o app abrir sempre do seu jeito); os exames que você salvar para comparar depois (até 10, no histórico); a sua lista de remédios; e as anotações que você escrever. Você pode apagar tudo isso quando quiser, nos mesmos lugares onde salvou. Nada disso sai do aparelho sem você compartilhar.</p>
       <label class="consentimento">
         <input type="checkbox" id="check-consentimento">
@@ -51,6 +51,7 @@
     <div class="cartao">
       <h2>Sobre este app</h2>
       <p>App idealizado e de propriedade de Raimundo Pereira Moreira Chaves Júnior. Criado para ajudar pessoas a entender seus exames com calma e segurança.</p>
+      <p>Os textos deste piloto ainda aguardam a revisão de um profissional de saúde. É por isso que ele é um <strong>piloto interno de testes</strong>, e não um produto lançado.</p>
     </div>
 
     <div class="cartao">
@@ -65,7 +66,7 @@
   <section id="tela-entrada" class="tela escondida">
     <div class="cartao">
       <h2>1. Seus dados (ajudam na leitura)</h2>
-      <p class="texto-apoio">Algumas faixas de referência variam com a idade e o sexo, e a altura e o peso ajudam a dar contexto aos resultados — inclusive a estimativa do trabalho dos rins, que os laboratórios calculam da creatinina com a idade e o sexo. Mesmo assim, <strong>a faixa que vale é sempre a impressa no seu laudo</strong>. Estes dados ficam só neste aparelho e não são enviados a nenhum servidor.</p>
+      <p class="texto-apoio">Idade e sexo mudam algumas faixas de referência. Altura e peso dão contexto aos resultados — e, junto com a creatinina, a idade e o sexo permitem estimar o trabalho dos rins, como os laboratórios fazem. Mesmo assim, <strong>a faixa que vale é sempre a impressa no seu laudo</strong>. Estes dados ficam só neste aparelho e não são enviados a nenhum servidor.</p>
       <div class="grade-campos">
         <label>Idade (anos)
           <input type="number" id="campo-idade" min="0" max="120" inputmode="numeric" placeholder="Ex.: 45">
@@ -120,7 +121,7 @@
     </div>
     <div class="cartao">
       <h2>Confira os valores com calma</h2>
-      <p>A leitura automática pode errar um número. <strong>Confira cada valor comparando com o seu laudo</strong> e corrija o que estiver diferente. Nenhuma explicação é gerada sem esta conferência: valor não conferido não é analisado.</p>
+      <p>A leitura automática pode errar um número. <strong>Confira cada valor comparando com o seu laudo</strong> e corrija o que estiver diferente. A explicação só é gerada depois desta conferência: o que não foi conferido, não é analisado.</p>
       <p id="resumo-pessoa-conferencia" class="texto-apoio"></p>
       <div class="tabela-rolagem">
         <table id="tabela-conferencia">
@@ -153,6 +154,7 @@
       <h2>Resumo deste exame</h2>
       <div id="semaforo-resultado"></div>
       <p id="texto-semaforo"></p>
+      <p class="texto-apoio"><strong>Como esta leitura foi feita:</strong> o app comparou cada valor que você conferiu com a faixa de referência impressa no seu próprio laudo — não com uma tabela de fora. Item que veio sem faixa no laudo aparece como "sem faixa para comparar" e não entra na conta do sinal verde. O sinal aqui do topo segue o pior item do exame. É uma leitura informativa dos números: quem interpreta o exame no seu contexto é o médico.</p>
       <button id="btn-ouvir-resumo" class="botao-principal">🔊 Ouvir o resumo e todos os itens</button>
       <button id="btn-parar-voz" class="botao-secundario escondida">⏹ Parar a leitura em voz alta</button>
       <p id="status-voz" class="texto-apoio" role="status"></p>

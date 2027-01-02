@@ -900,6 +900,7 @@ function montarResumoMedicoTexto(itens, especialidades, urgencias, atencoes, sem
   if (imc !== null) dados.push("IMC (apenas informativo): " + fmt(imc));
   if (dados.length) L.push("Dados informados: " + dados.join(" · ") + ".");
   L.push("Semáforo deste exame: " + SEMAFORO[nivelSem].simbolo + " " + SEMAFORO[nivelSem].rotulo + ". " + SEMAFORO[nivelSem].texto);
+  L.push("COMO ESTA LEITURA FOI FEITA: cada valor conferido pela pessoa foi comparado com a faixa de referência impressa no próprio laudo dela — não com uma tabela de fora. Item sem faixa no laudo consta como 'sem faixa para comparar' e não foi avaliado automaticamente. O semáforo segue o pior item do exame. Isto é uma leitura informativa dos números, não um diagnóstico.");
   L.push("");
   L.push("ITENS (valor × referência do próprio laudo):");
   itens.forEach(function (it) {
@@ -1128,6 +1129,7 @@ function montarResumoImpressao(itens, especialidades, urgencias, atencoes, semCo
       (imc !== null ? "IMC (apenas informativo): " + fmt(imc) + " — referência geral da OMS para adultos: 18,5 a 24,9." : "") +
     "</p>" +
     semaforoTxt +
+    "<p><strong>Como esta leitura foi feita:</strong> cada valor conferido pela pessoa foi comparado com a faixa de referência impressa no próprio laudo dela — não com uma tabela de fora. Item sem faixa no laudo consta como \u201csem faixa informada\u201d e não foi avaliado automaticamente. O semáforo segue o pior item do exame. Isto é uma leitura informativa dos números, não um diagnóstico.</p>" +
     "<table><thead><tr><th>Exame</th><th>Valor</th><th>Referência do laudo</th><th>Situação</th></tr></thead><tbody>" + linhas + "</tbody></table>" +
     alertasTxt +
     (function () {
@@ -1162,10 +1164,9 @@ function montarResumoImpressao(itens, especialidades, urgencias, atencoes, semCo
    Registra o service worker (sw.js), que guarda os arquivos do próprio
    app para ele abrir e funcionar sem internet depois da primeira
    visita. Se o navegador não tiver service worker, o app segue normal
-   (só não instala nem guarda cache). A biblioteca PDF.js vem da CDN:
-   o sw.js a guarda em cache quando der; sem ela (offline sem cache),
-   a leitura de PDF avisa com calma e a pessoa usa a entrada manual ou
-   a foto — caminho já tratado em extrairTextoPDF/input-pdf. */
+   (só não instala nem guarda cache). A biblioteca PDF.js é LOCAL
+   (pasta vendor/, embutida desde a v8): o app não depende de CDN nem
+   de internet para nada, nem para ler o PDF. */
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator &&
     typeof location !== "undefined" && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () {
