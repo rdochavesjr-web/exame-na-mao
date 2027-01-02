@@ -45,13 +45,27 @@
     <div class="cartao">
       <h2>Sua privacidade</h2>
       <p>🔒 <strong>Tudo acontece somente neste aparelho.</strong> Seu exame, sua idade, sua altura e seu peso <strong>não são enviados para nenhum servidor</strong>. Tudo o que o app precisa já está dentro dele: nem a biblioteca de leitura de PDF vem de fora, e ele funciona sem internet. <strong>O conteúdo do seu exame só sai do aparelho se você tocar em compartilhar.</strong> E, nesse caso, vai apenas o resumo — para quem você escolher.</p>
-      <p>Algumas coisas podem ficar guardadas <strong>neste aparelho</strong>, e só se você quiser: a sua escolha de letras grandes (para o app abrir sempre do seu jeito); os exames que você salvar para comparar depois (até 10, no histórico); a sua lista de remédios; e as anotações que você escrever. Você pode apagar tudo isso quando quiser, nos mesmos lugares onde salvou. Nada disso sai do aparelho sem você compartilhar.</p>
+      <details class="detalhe-item"><summary>O que pode ficar guardado neste aparelho</summary><p>Algumas coisas podem ficar guardadas <strong>neste aparelho</strong>, e só se você quiser: a sua escolha de letras grandes (para o app abrir sempre do seu jeito); os exames que você salvar para comparar depois (até 10, no histórico); a sua lista de remédios; e as anotações que você escrever. Você pode apagar tudo isso quando quiser, nos mesmos lugares onde salvou. Nada disso sai do aparelho sem você compartilhar.</p></details>
       <label class="consentimento">
         <input type="checkbox" id="check-consentimento">
         <span>Eu entendi que esta é uma ferramenta informativa com inteligência artificial, que não é um diagnóstico, e concordo em usar meu exame apenas para leitura neste aparelho.</span>
       </label>
       <button id="btn-comecar" class="botao-principal" disabled>Começar</button>
       <p class="texto-apoio">Marque a caixa acima para liberar o botão Começar.</p>
+    </div>
+
+    <!-- v13: instalar na tela inicial (Android e iPhone) -->
+    <div id="cartao-instalar" class="cartao">
+      <h2>📲 Deixe o app no seu celular</h2>
+      <p>Ele fica com ícone na tela inicial e abre mesmo sem internet. Não precisa de loja.</p>
+      <button id="btn-instalar" class="botao-principal escondida">Instalar o app</button>
+      <p id="status-instalar" class="texto-apoio" role="status"></p>
+      <details id="passos-iphone" class="detalhe-item"><summary>No iPhone</summary>
+        <ol><li>Abra esta página no <strong>Safari</strong>.</li><li>Toque no botão <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li><li>Escolha <strong>Adicionar à Tela de Início</strong> e confirme.</li></ol>
+      </details>
+      <details id="passos-android" class="detalhe-item"><summary>No Android</summary>
+        <ol><li>Abra esta página no <strong>Chrome</strong>.</li><li>Toque nos <strong>três pontinhos</strong>, no alto da tela.</li><li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li></ol>
+      </details>
     </div>
 
     <div class="cartao">
@@ -174,17 +188,20 @@
       <h2>Resumo deste exame</h2>
       <div id="semaforo-resultado"></div>
       <p id="texto-semaforo"></p>
-      <p class="texto-apoio"><strong>Como esta leitura foi feita:</strong> o app comparou cada valor que você conferiu com a faixa de referência impressa no seu próprio laudo — não com uma tabela de fora. Item que veio sem faixa no laudo aparece como "sem faixa para comparar" e não entra na conta do sinal verde. O sinal aqui do topo segue o pior item do exame. É uma leitura informativa dos números: quem interpreta o exame no seu contexto é o médico.</p>
+      <div id="placar-resultado" class="linha-placar"></div>
+      <details class="detalhe-item"><summary>Como esta leitura foi feita</summary><p class="texto-apoio"> o app comparou cada valor que você conferiu com a faixa de referência impressa no seu próprio laudo — não com uma tabela de fora. Item que veio sem faixa no laudo aparece como "sem faixa para comparar" e não entra na conta do sinal verde. O sinal aqui do topo segue o pior item do exame. É uma leitura informativa dos números: quem interpreta o exame no seu contexto é o médico.</p></details>
       <button id="btn-ouvir-resumo" class="botao-principal">🔊 Ouvir o resumo e todos os itens</button>
       <button id="btn-parar-voz" class="botao-secundario escondida">⏹ Parar a leitura em voz alta</button>
       <p id="status-voz" class="texto-apoio" role="status"></p>
       <p class="texto-apoio">Prefere ouvir? Toque em "Ouvir" e o aparelho lê o resumo e cada item em voz alta, com calma. Em cada item abaixo também há um botão para ouvir só aquele item.</p>
     </div>
 
+    <!-- v13: o aviso de urgência vem ANTES das perguntas -->
+    <div id="area-alertas"></div>
+
     <!-- v11: perguntas para fazer ao médico, logo abaixo do farol -->
     <div id="perguntas-medico"></div>
 
-    <div id="area-alertas"></div>
 
     <div class="cartao">
       <h2>Seu exame, item por item</h2>
@@ -201,12 +218,17 @@
     <div class="cartao">
       <h2>Comparar com um exame anterior</h2>
       <p>Se quiser, guarde este exame <strong>neste aparelho</strong> para comparar com o próximo exame que você fizer. A comparação mostra apenas os números, um ao lado do outro, e a situação de cada valor em relação à faixa de referência do seu próprio laudo. <strong>Ela não diz se a sua saúde melhorou ou piorou</strong> — só um médico pode interpretar a evolução no seu contexto.</p>
+      <label class="campo-solto">Data da coleta (está no laudo)
+        <input type="date" id="campo-data-coleta">
+      </label>
+      <p class="texto-apoio">Se ficar em branco, o app usa a data de hoje.</p>
       <button id="btn-salvar-exame" class="botao-secundario">💾 Salvar este exame neste aparelho</button>
       <button id="btn-comparar-salvo" class="botao-secundario escondida">Comparar com o exame salvo neste aparelho</button>
       <button id="btn-comparar-demo" class="botao-secundario">Comparar com um exame anterior de demonstração (fictício)</button>
       <button id="btn-apagar-salvo" class="botao-link escondida">Apagar o exame salvo deste aparelho</button>
       <p id="status-comparacao" class="texto-apoio" role="status"></p>
       <div id="lista-historico"></div>
+      <div id="area-evolucao"></div>
       <div id="area-comparacao"></div>
     </div>
 

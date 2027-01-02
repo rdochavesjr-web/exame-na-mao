@@ -11,7 +11,7 @@
    NENHUM dado de exame passa por aqui: o service worker só guarda
    arquivos do programa, nunca conteúdo do usuário.
    ===================================================================== */
-var CACHE = "exame-na-mao-v6";
+var CACHE = "exame-na-mao-v7";
 var ARQUIVOS_APP = [
   "./",
   "./index.html",
@@ -20,7 +20,10 @@ var ARQUIVOS_APP = [
   "./vacinas.js",
   "./vendor/pdf.min.js",
   "./vendor/pdf.worker.min.js",
-  "./manifest.webmanifest",
+  "./manifest.webmanifest"
+];
+/* Imagens: se alguma faltar, o modo sem internet continua funcionando. */
+var ARQUIVOS_OPCIONAIS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
@@ -29,7 +32,14 @@ var ARQUIVOS_APP = [
 
 self.addEventListener("install", function (ev) {
   ev.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS_APP); })
+    caches.open(CACHE).then(function (c) {
+      return c.addAll(ARQUIVOS_APP).then(function () {
+        /* sem "return" de propósito: a instalação não espera as imagens */
+        ARQUIVOS_OPCIONAIS.forEach(function (arq) {
+          c.add(arq).catch(function () { /* imagem ausente: segue sem ela */ });
+        });
+      });
+    })
       .then(function () { return self.skipWaiting(); })
   );
 });
